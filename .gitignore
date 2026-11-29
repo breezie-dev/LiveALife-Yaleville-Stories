@@ -1,0 +1,25 @@
+
+# Maven build output
+/target/
+
+# Local packaged application
+/gametest/
+/dist/
+/release/
+
+# Java / IDE files
+*.class
+*.log
+.idea/
+.vscode/
+*.iml
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local game saves
+*.sav
+*.save
+/saves/
