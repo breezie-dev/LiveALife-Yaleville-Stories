@@ -1,0 +1,156 @@
+Laporan self-test Live a Life: Yaleville Stories 3.1.0 (build Windows, dijalankan di Wine)
+Tanggal: 2026-11-23
+Runtime: runtime\bin\java.exe dari paket Windows (Temurin 25, JavaFX 21.0.9 -win), -Dprism.order=sw, Wine + Xvfb 1280x800
+Catatan: belum diuji di Windows asli.
+
+Folder simpanan uji: Z:\tmp\claude-0\-home-user\a05204c0-a3ab-519e-be78-810cbd8a9219\scratchpad\winetest\out\data
+OK   Menu utama tampil
+OK   Tangkapan layar 01-menu-utama
+OK   Mulai baru -> pilih karakter
+OK   Tangkapan layar 02-pilih-karakter
+OK   Pilih Nara
+OK   Tangkapan layar 03-memuat
+OK   Tunggu: Dunia termuat
+OK   Prolog tampil
+OK   Tangkapan layar 04-prolog
+OK   Lewati prolog
+OK   Gerak dengan keyboard (D)
+OK   Lepas tombol
+OK   Tangkapan layar 05-alun-alun-pagi
+OK   Bicara dengan Pak Lurah
+OK   Tangkapan layar 06-dialog-lurah
+OK   Tanya quest
+OK   Baca permintaan
+OK   Terima quest lurah
+OK   Selesai bicara
+OK   Buka papan quest
+OK   Tangkapan layar 07-papan-quest
+OK   Ambil quest helping
+OK   Ambil quest earlybird
+OK   Ambil quest bookworm
+OK   Ambil quest community
+OK   Ambil quest healthy
+OK   Ambil quest explorer
+OK   Ambil quest heart
+OK   Ambil quest legacy
+OK   Tutup papan
+OK   Bantu Pak Tono
+OK   Tangkapan layar 08-bantu-tono
+OK   Tutup ucapan Tono
+OK   Masuk Gym
+OK   Tangkapan layar 09-gym
+OK   Terima quest Pak Bayu
+OK   Latihan treadmill
+OK   Tangkapan layar 10-treadmill
+OK   Selesai treadmill
+OK   Tutup adegan
+OK   Angkat dumbel
+OK   Tutup adegan dumbel
+OK   Lapor ke Pak Bayu
+OK   Tangkapan layar 11-quest-selesai
+OK   Tutup laporan
+OK   Yoga & samsak
+OK   Tangkapan layar 12-yoga
+OK   Tutup yoga
+OK   Ke Warung
+OK   Tangkapan layar 13-warung
+OK   Terima quest Bu Sari
+OK   Buka toko
+OK   Tangkapan layar 14-toko
+OK   Beli makanan
+OK   Butik
+OK   Tangkapan layar 15-butik
+OK   Beli topi jerami & katalog dekorasi
+OK   Makan nasi goreng dari tas
+OK   Tangkapan layar 16-tas
+OK   Lapor Bu Sari
+OK   Tutup laporan Bu Sari
+OK   Ke rumah Bu Rahma
+OK   Tangkapan layar 17-rumah-bu-rahma
+OK   Terima & serahkan roti
+OK   Tutup laporan Bu Rahma
+OK   Tunggu: Etalase gaun dari Bu Rahma
+OK   Animasi etalase
+OK   Tangkapan layar 17a-pakaian-baru-gaun
+OK   Pakai gaun sekarang
+OK   Tangkapan layar 17b-memakai-gaun
+OK   Minum teh
+OK   Tutup teh
+OK   Ke Balai Desa
+OK   Sapa Maya sebelum quest diterima
+OK   Terima quest dari Naya
+OK   Sapa Seno lalu Maya lagi
+OK   Klaim hadiah ke Naya
+OK   Tutup laporan Naya
+OK   Tunggu: Etalase hadiah Naya
+OK   Animasi etalase
+OK   Tangkapan layar 17c-hadiah-balai-desa
+OK   Simpan kemeja, pakai kaos hijau
+OK   Tunggu: Etalase kaos hijau
+OK   Pakai kaos hijau
+OK   Tangkapan layar 17d-balai-desa-kaos
+OK   Ke Perpustakaan
+OK   Tangkapan layar 18-perpustakaan
+OK   Baca rak buku besar
+OK   Tangkapan layar 19-baca-pengetahuan
+OK   Tutup bacaan
+OK   Sudut riset
+OK   Tangkapan layar 20-riset
+OK   Riset Gizi Seimbang
+OK   Tutup riset
+OK   Belajar (Mbak Dina)
+OK   Tutup belajar
+OK   Ke Taman
+OK   Tangkapan layar 21-taman
+OK   Terima quest Kakek Anto
+OK   Jalan santai
+OK   Tangkapan layar 22-jalan-santai
+OK   Tunggu: Jalan selesai
+OK   Tutup jalan
+OK   Hadiah festival
+OK   Tangkapan layar 23-festival
+OK   Tutup festival
+OK   Malam di alun-alun
+OK   Tangkapan layar 24-alun-alun-malam
+OK   Klaim quest papan yang siap
+OK   Lapor Pak Lurah
+OK   Lanjut ke ending
+OK   Tunggu: Ending dimulai
+OK   Tangkapan layar 25-ending-warga-teladan
+OK   Selesaikan ending
+OK   Tangkapan layar 26-kembang-api
+OK   Ending tersimpan
+OK   Jurnal: Quest
+OK   Tangkapan layar 27-jurnal-quest
+OK   Jurnal: Prestasi
+OK   Tangkapan layar 28-jurnal-prestasi
+OK   Jurnal: Koleksi
+OK   Tangkapan layar 29-jurnal-koleksi
+OK   Profil: pakai topi
+OK   Tangkapan layar 30-jurnal-profil
+OK   Hadiah nyata
+OK   Tangkapan layar 31-jurnal-hadiah
+OK   Peta desa
+OK   Tangkapan layar 32-peta
+OK   Pindah lewat peta ke rumah
+OK   Tangkapan layar 33-rumah
+OK   Tidur
+OK   Tunggu: Pagi berikutnya
+OK   Tangkapan layar 34-pagi-hari-2
+OK   Hari 2
+OK   Cerita hati Bu Rahma
+OK   Tangkapan layar 35-cerita-hati
+OK   Selesaikan cerita hati
+OK   Simpan lalu kembali ke menu
+OK   Lanjutkan permainan
+OK   Tunggu: Permainan dimuat
+OK   Status sama setelah dimuat
+OK   Musim Panas
+OK   Tangkapan layar 37-musim-panas
+OK   Musim Gugur
+OK   Tangkapan layar 38-musim-gugur
+OK   Musim Dingin
+OK   Tangkapan layar 39-musim-dingin
+Hari 22, waktu=Siang, lokasi=square, Lv 3, XP 116, energi 100/100, koin 342, streak 1, KP 2
+OK   Laporan akhir
+Selesai: 148 langkah, 42 tangkapan layar, 0 gagal.

@@ -1,0 +1,39 @@
+Live a Life: Yaleville Stories (versi 3.1.0) untuk Windows
+==========================================================
+
+CARA MAIN
+1. Ekstrak SELURUH isi ZIP ini ke folder mana saja (misalnya Dokumen\Games).
+   Jangan menjalankan .exe langsung dari dalam ZIP tanpa mengekstrak.
+2. Klik dua kali LiveALifeYalevilleStories.exe.
+   Tidak perlu memasang Java atau JDK: runtime Java dan JavaFX sudah ada
+   di folder "runtime" dan "app". Game berjalan sepenuhnya offline.
+
+Jika Windows SmartScreen menampilkan "Windows protected your PC", klik
+"More info" lalu "Run anyway". Peringatan ini muncul karena .exe belum
+ditandatangani sertifikat penerbit (code signing), bukan karena virus.
+
+KONTROL
+- WASD / tombol panah  : berjalan          - Shift        : berlari
+- Klik kiri di tanah   : berjalan ke sana  - Klik objek   : datangi & interaksi
+- E / Spasi / Enter    : bicara, interaksi, lanjut dialog
+- 1 - 8 atau W/S + E   : pilih jawaban
+- I Tas, Q Quest, T Prestasi, C Koleksi, H Hadiah nyata, P Profil & lemari
+- M Peta (pindah cepat), N Suara, Esc tutup panel / menu utama
+- F11 atau Alt+Enter   : layar penuh
+
+DATA SIMPANAN
+Progres tersimpan otomatis (setiap aksi dan tiap 45 detik) di:
+  %APPDATA%\LiveALifeYalevilleStories\save.properties
+(cadangan: save.properties.bak). Catatan error ada di yaleville.log di
+folder yang sama. Simpanan lama LifeQuest: Greenvale otomatis diimpor
+saat pertama kali dibuka. Menghapus folder game tidak menghapus simpanan.
+
+JIKA LAYAR TAMPAK ANEH ATAU HITAM
+Jalankan "Mode Aman (grafis software).bat". Mode ini menggambar lewat CPU
+sehingga tidak bergantung pada driver kartu grafis.
+
+ISI FOLDER
+- LiveALifeYalevilleStories.exe : peluncur game (program Windows asli, bukan .jar)
+- app\                          : kode game & pustaka JavaFX untuk Windows
+- runtime\                      : runtime Java 25 (OpenJDK/Temurin) khusus game ini
+- licenses\, THIRD-PARTY-NOTICES.txt : lisensi komponen pihak ketiga

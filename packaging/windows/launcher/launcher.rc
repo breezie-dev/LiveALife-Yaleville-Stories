@@ -1,0 +1,34 @@
+#include <winver.h>
+#include <winuser.h>
+
+1 ICON "../LiveALifeYalevilleStories.ico"
+1 RT_MANIFEST "launcher.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 3,0,0,0
+ PRODUCTVERSION 3,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "042104b0"
+        BEGIN
+            VALUE "CompanyName", "Live a Life Yaleville Stories"
+            VALUE "FileDescription", "Live a Life: Yaleville Stories"
+            VALUE "FileVersion", "3.1.0"
+            VALUE "InternalName", "LiveALifeYalevilleStories"
+            VALUE "LegalCopyright", "Live a Life Yaleville Stories"
+            VALUE "OriginalFilename", "LiveALifeYalevilleStories.exe"
+            VALUE "ProductName", "Live a Life: Yaleville Stories"
+            VALUE "ProductVersion", "3.1.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x421, 1200
+    END
+END

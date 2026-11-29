@@ -1,0 +1,20 @@
+Komponen pihak ketiga di dalam Live a Life: Yaleville Stories untuk Windows
+==========================================================================
+
+1. Runtime Java (folder runtime\)
+   Eclipse Temurin / OpenJDK 25.0.5.1, diambil dari paket "jdk4py" (PyPI).
+   Lisensi: GNU General Public License v2 dengan Classpath Exception.
+   Teks lisensi lengkap: runtime\legal\
+
+2. OpenJFX (JavaFX) 21.0.9 - javafx-base, javafx-graphics, javafx-controls
+   (folder app\lib dan app\bin), dari Maven Central (org.openjfx).
+   Lisensi: GNU General Public License v2 dengan Classpath Exception.
+   https://openjdk.org/legal/gplv2+ce.html  -  kode sumber: https://github.com/openjdk/jfx
+
+3. Runtime C/C++ Microsoft (vcruntime140, msvcp140, ucrtbase, api-ms-win-*.dll)
+   yang disertakan oleh paket OpenJDK dan OpenJFX untuk Windows, didistribusikan
+   ulang sesuai ketentuan masing-masing paket tersebut.
+
+Semua pixel art (karakter, tileset, bangunan, furnitur, ikon, font bitmap), musik,
+dan efek suara game dibuat dengan kode (digambar dan disintesis saat game berjalan);
+tidak ada aset gambar, font, atau suara pihak ketiga.
