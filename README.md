@@ -20,7 +20,7 @@ Beberapa hal yang bisa kamu lakukan di dalam game:
 - JavaFX 21
 - JUnit 5 untuk pengujian
 
-## Menjalankan dari source code
+## Menjalankan dari _Source Code_
 
 Pastikan Java dan Maven sudah terpasang, lalu jalankan perintah berikut dari folder proyek:
 
@@ -33,7 +33,7 @@ Di Windows, tersedia juga `run-dev.bat`. Di Linux/macOS, gunakan `./run-dev.sh`.
 
 ## Cara Memasang dan Menjalankan Game
 ### Windows — versi siap dimainkan
-Untuk bermain, unduh paket game Windows dari bagian Releases pada halaman GitHub proyek ini. Pilih file LiveALifeYalevilleStories_Windows_Final.zip atau installer LiveALifeYalevilleStories_Setup.exe apabila tersedia.
+Untuk bermain, unduh paket game Windows dari bagian Releases pada halaman GitHub proyek ini. Pilih file `LiveALifeYalevilleStories_Windows_Final.zip` atau installer `LiveALifeYalevilleStories_Setup.exe` apabila tersedia.
 
 Jika mengunduh file ZIP:
 1. Unduh file ZIP dari bagian Releases.
@@ -41,27 +41,16 @@ Jika mengunduh file ZIP:
 3. Tunggu sampai seluruh isi ZIP selesai diekstrak ke sebuah folder.
 4. Buka folder hasil ekstraksi.
 5. Klik dua kali LiveALifeYalevilleStories.exe untuk menjalankan game.
+
 Jika mengunduh installer:
-1. Jalankan LiveALifeYalevilleStories_Setup.exe.
+1. Jalankan `LiveALifeYalevilleStories_Setup.exe`.
 2. Ikuti petunjuk instalasi yang muncul.
 3. Setelah selesai, buka game melalui shortcut yang dibuat installer atau dari folder instalasinya.
+
 Paket Windows sudah menyertakan runtime Java dan JavaFX yang dibutuhkan. Jadi, kamu tidak perlu memasang Java secara terpisah untuk memainkan paket tersebut. Game juga dapat dimainkan secara offline setelah paket selesai diunduh.
-> **Catatan:** Unduh paket siap dimainkan dari bagian Releases. Menu **Code → Download ZIP** hanya mengunduh source code proyek, bukan paket game Windows yang bisa langsung dijalankan.
+> **Catatan:** Unduh paket siap dimainkan dari bagian Releases. Menu **Code → Download ZIP** hanya mengunduh _source code_ proyek, bukan paket game Windows yang bisa langsung dijalankan.
 
 Jika Windows menampilkan peringatan SmartScreen, pastikan file berasal dari halaman Releases proyek yang benar. Aplikasi belum menggunakan sertifikat penandatanganan penerbit, sehingga Windows mungkin belum mengenali penerbitnya.
-
-## Kalender permainan
-
-Setiap musim berlangsung selama tujuh hari. Urutan siklus kalender bawaan game adalah:
-
-| Hari | Musim |
-|---|---|
-| 1–7 | Semi |
-| 8–14 | Panas |
-| 15–21 | Gugur |
-| 22–28 | Dingin |
-
-Setelah Hari ke-28, siklus kembali ke musim semi. Dengan demikian, **Hari ke-22 termasuk musim dingin**.
 
 ## Struktur proyek
 
