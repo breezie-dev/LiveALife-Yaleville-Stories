@@ -19,6 +19,8 @@ public interface UiActions {
     void setEffect(String id);
     void buyItem(Item it);
     void buyUnlock(Catalog.Def d);
+    void toggleHomeDecoration(String id);
+    void moveHomeDecoration(String id, int direction);
     void travel(String loc);
     void closePanels();
     // Penanda quest untuk lokasi di peta: "!", "?", "✓" atau ""

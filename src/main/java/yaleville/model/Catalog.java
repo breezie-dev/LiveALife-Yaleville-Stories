@@ -39,7 +39,22 @@ public final class Catalog {
      */
     public record Def(String id, Category category, String name, String description, int price, String source) {}
 
+    /** Permukaan rumah yang valid untuk setiap jenis dekorasi. */
+    public enum DecorSurface {
+        FLOOR("Lantai"), WALL("Dinding"), TABLE("Atas meja"), CEILING("Langit-langit"), BED("Tempat tidur");
+        private final String label;
+        DecorSurface(String label) { this.label = label; }
+        public String label() { return label; }
+    }
+
+    /** Posisi dekorasi yang sudah disediakan di dalam rumah. baseline=-1 memakai baseline default. */
+    public record HomeSpot(int x, int y, int baseline) {}
+    public record DecorLayout(DecorSurface surface, List<HomeSpot> spots) {
+        public DecorLayout { spots = List.copyOf(spots); }
+    }
+
     private static final Map<String, Def> ALL = new LinkedHashMap<>();
+    private static final Map<String, DecorLayout> DECOR_LAYOUTS = new LinkedHashMap<>();
 
     private static void add(String id, Category c, String name, String desc, int price, String source) {
         ALL.put(id, new Def(id, c, name, desc, price, source));
@@ -89,6 +104,25 @@ public final class Catalog {
         add("f_lentera", Category.FURNITURE, "Lentera Kertas", "Lentera dari Festival Musim Panas.", 0, "Festival Musim Panas");
         add("f_keranjang_panen", Category.FURNITURE, "Keranjang Panen", "Labu dan jagung hasil panen raya.", 0, "Festival Musim Gugur");
         add("f_cemara_mini", Category.FURNITURE, "Cemara Mini", "Pohon cemara kecil berhias lampu.", 0, "Festival Musim Dingin");
+
+        // Setiap barang hanya dapat dipindah ke titik yang sesuai dengan permukaannya.
+        // Titik pertama mempertahankan posisi bawaan dari versi sebelumnya.
+        decor("f_tanaman", DecorSurface.FLOOR, new HomeSpot(248, 40, -1), new HomeSpot(144, 60, -1));
+        decor("f_karpet", DecorSurface.FLOOR, new HomeSpot(125, 96, -1), new HomeSpot(112, 132, -1));
+        decor("f_lampu", DecorSurface.FLOOR, new HomeSpot(106, 30, -1), new HomeSpot(238, 78, -1));
+        decor("f_lukisan", DecorSurface.WALL, new HomeSpot(172, 12, 40), new HomeSpot(208, 12, 40));
+        decor("f_akuarium", DecorSurface.FLOOR, new HomeSpot(14, 128, -1), new HomeSpot(180, 142, -1));
+        decor("f_gramofon", DecorSurface.FLOOR, new HomeSpot(288, 130, -1), new HomeSpot(168, 54, -1));
+        decor("f_rak_trofi", DecorSurface.WALL, new HomeSpot(210, 24, 40), new HomeSpot(150, 24, 40));
+        decor("f_selimut", DecorSurface.BED, new HomeSpot(12, 46, -1));
+        decor("f_toples", DecorSurface.TABLE, new HomeSpot(274, 36, 66), new HomeSpot(202, 98, 130));
+        decor("f_rak_langka", DecorSurface.FLOOR, new HomeSpot(180, 26, -1), new HomeSpot(140, 26, -1));
+        decor("f_foto_lama", DecorSurface.WALL, new HomeSpot(82, 6, 40), new HomeSpot(48, 6, 40));
+        decor("f_vas_sakura", DecorSurface.FLOOR, new HomeSpot(54, 150, -1), new HomeSpot(26, 90, -1));
+        decor("f_lentera", DecorSurface.CEILING, new HomeSpot(230, 0, Integer.MAX_VALUE), new HomeSpot(150, 0, Integer.MAX_VALUE));
+        decor("f_keranjang_panen", DecorSurface.FLOOR, new HomeSpot(236, 146, -1), new HomeSpot(268, 146, -1));
+        decor("f_cemara_mini", DecorSurface.FLOOR, new HomeSpot(296, 60, -1), new HomeSpot(120, 60, -1));
+
         // gelar
         add("t_pendatang", Category.TITLE, "Pendatang Baru", "", 0, "Prestasi Langkah Pertama");
         add("t_rajin", Category.TITLE, "Si Rajin", "", 0, "Prestasi Seminggu Penuh");
@@ -129,6 +163,19 @@ public final class Catalog {
     public static Def get(String id) { 
         return ALL.get(id); 
     }
+
+    private static void decor(String id, DecorSurface surface, HomeSpot... spots) {
+        DECOR_LAYOUTS.put(id, new DecorLayout(surface, List.of(spots)));
+    }
+
+    public static DecorLayout homeDecorationLayout(String id) { return DECOR_LAYOUTS.get(id); }
+
+    public static HomeSpot homeDecorationSpot(String id, int index) {
+        DecorLayout layout = DECOR_LAYOUTS.get(id);
+        if (layout == null || layout.spots().isEmpty()) return new HomeSpot(0, 0, -1);
+        return layout.spots().get(Math.floorMod(index, layout.spots().size()));
+    }
+
 
     public static List<Def> all() { 
         return new ArrayList<>(ALL.values()); 

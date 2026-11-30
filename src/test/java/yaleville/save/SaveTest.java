@@ -42,6 +42,9 @@ class SaveTest {
         g.getPlayer().addCoins(100);
         g.buyUnlock(Catalog.get("hat_baret"));
         g.getCollection().equip(Catalog.Category.HAT, "hat_baret");
+        g.buyUnlock(Catalog.get("f_karpet"));
+        g.getCollection().toggleHomeDecoration("f_karpet");
+        assertTrue(g.getCollection().moveHomeDecorationPosition("f_karpet", 1));
         g.getCollection().setTitle("t_pendatang");
         g.talk("bayu");
         g.advanceTime();
@@ -57,13 +60,16 @@ class SaveTest {
         assertTrue(s.session().introSeen());
         assertEquals(g.getPlayer().getCoins(), h.getPlayer().getCoins());
         assertEquals(g.getPlayer().getEnergy(), h.getPlayer().getEnergy());
-        assertEquals(1, h.getSlot());
+        assertEquals(0, h.getSlot(), "tiga aksi + advanceTime masing-masing hanya menambah satu jam; masih fase pagi");
         assertEquals("arka", h.getPlayer().getAvatar());
         assertEquals(Quest.State.DONE, h.quest("sarapan").getState());
         assertEquals(1, h.quest("gym").getProgress());
         assertTrue(((CounterQuest) h.quest("explorer")).hasSeen("gym"));
         assertEquals(2, h.quest("explorer").getProgress());
         assertEquals("hat_baret", h.getCollection().equipped(Catalog.Category.HAT));
+        assertTrue(h.getCollection().has("f_karpet"));
+        assertFalse(h.getCollection().isHomeDecorationVisible("f_karpet"), "status simpan dekorasi harus bertahan setelah load");
+        assertEquals(1, h.getCollection().homeDecorationPosition("f_karpet"), "posisi dekorasi harus bertahan setelah load");
         assertEquals("t_pendatang", h.getCollection().title());
         assertEquals(2, h.getPlayer().getInventory().count(Item.LUCKY_CHARM));
         assertEquals(g.friendship().get("bayu"), h.friendship().get("bayu"));

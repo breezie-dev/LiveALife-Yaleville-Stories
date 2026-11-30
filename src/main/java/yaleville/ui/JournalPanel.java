@@ -329,7 +329,13 @@ public final class JournalPanel {
         }
         int cols = 2, rowH = 26;
         double cw = (w - 6) / cols;
-        int rows = (int) ((h - 20) / rowH);
+        boolean decorTab = colCat == 1;
+        if (decorTab) {
+            Gfx.text(g, "Klik item untuk tampil/simpan; panah untuk pindah di permukaan yang sesuai.", x, y + 13, Pal.UI_MUTED);
+        }
+        double listY = y + (decorTab ? 30 : 18);
+        int listH = (int) (h - (decorTab ? 34 : 20));
+        int rows = Math.max(1, listH / rowH);
         int maxScroll = Math.max(0, (defs.size() + 1) / cols - rows);
         scroll = Math.max(0, Math.min(maxScroll, scroll + ui.takeWheel()));
         for (int i = scroll * cols; i < defs.size(); i++) {
@@ -337,7 +343,8 @@ public final class JournalPanel {
             if (r >= rows) break;
             Catalog.Def d = defs.get(i);
             boolean has = c.has(d.id());
-            double ix = x + (i % cols) * (cw + 6), iy = y + 18 + r * rowH;
+            boolean shown = decorTab && has && c.isHomeDecorationVisible(d.id());
+            double ix = x + (i % cols) * (cw + 6), iy = listY + r * rowH;
             Gfx.panel(g, ix, iy, cw, rowH - 3, has ? Gfx.Style.SLOT_SEL : Gfx.Style.SLOT);
             if (has) Gfx.icon(g, d.id(), ix + 3, iy + 3);
             else {
@@ -346,12 +353,38 @@ public final class JournalPanel {
                 g.setGlobalAlpha(1);
             }
             Gfx.text(g, d.name(), ix + 23, iy + 2, has ? Pal.UI_TEXT : Pal.UI_MUTED);
-            String sub = has ? (d.description().isEmpty() ? d.category().label() : d.description()) : "Cara: " + d.source();
+            String sub;
+            Catalog.DecorLayout decorLayout = decorTab ? Catalog.homeDecorationLayout(d.id()) : null;
+            int position = decorTab && decorLayout != null ? c.homeDecorationPosition(d.id()) : 0;
+            boolean canMove = decorTab && has && decorLayout != null && decorLayout.spots().size() > 1;
+            if (decorTab && has && decorLayout != null) {
+                String state = shown ? "Tampil" : "Disimpan";
+                sub = state + " • " + decorLayout.surface().label() + " • " + (position + 1) + "/" + decorLayout.spots().size();
+            } else {
+                sub = has ? (d.description().isEmpty() ? d.category().label() : d.description()) : "Cara: " + d.source();
+            }
             if (colCat == 4) sub = (has ? "Dikuasai • " : d.price() + " KP • ") + d.description();
-            while (Gfx.width(sub) > cw - 28 && sub.length() > 4) sub = sub.substring(0, sub.length() - 2);
-            Gfx.text(g, sub, ix + 23, iy + 12, has ? 0xFF5A7A4A : 0xFF9A8A7A);
-            if (has) Gfx.text(g, "✓", ix + cw - 10, iy + 2, 0xFF4F8F3A);
-            ui.region(ix, iy, cw, rowH - 3, null, d.description().isEmpty() ? d.source() : d.description());
+            double subMax = cw - (canMove ? 54 : 28);
+            while (Gfx.width(sub) > subMax && sub.length() > 4) sub = sub.substring(0, sub.length() - 2);
+            Gfx.text(g, sub, ix + 23, iy + 12, has ? (decorTab && !shown ? 0xFF9A8A7A : 0xFF5A7A4A) : 0xFF9A8A7A);
+            if (has) Gfx.text(g, decorTab ? (shown ? "●" : "○") : "✓", ix + cw - (canMove ? 30 : 10), iy + 2,
+                    decorTab && !shown ? 0xFF9A8A7A : 0xFF4F8F3A);
+            Runnable action = decorTab && has ? () -> act.toggleHomeDecoration(d.id()) : null;
+            String tip = decorTab && has
+                    ? (shown ? "Sedang ditampilkan. Klik untuk menyimpan dekorasi ini." : "Sedang disimpan. Klik untuk menampilkan dekorasi ini.")
+                    : (d.description().isEmpty() ? d.source() : d.description());
+            ui.region(ix, iy, cw, rowH - 3, action, tip);
+            if (canMove) {
+                double leftX = ix + cw - 25, rightX = ix + cw - 13, btnY = iy + 7;
+                Gfx.panel(g, leftX, btnY, 10, 12, Gfx.Style.WOOD);
+                Gfx.textCenter(g, "‹", leftX + 5, btnY + 2, Pal.WHITE);
+                Gfx.panel(g, rightX, btnY, 10, 12, Gfx.Style.WOOD);
+                Gfx.textCenter(g, "›", rightX + 5, btnY + 2, Pal.WHITE);
+                ui.region(leftX - 1, btnY - 1, 12, 14, () -> act.moveHomeDecoration(d.id(), -1),
+                        "Pindah ke posisi sebelumnya pada permukaan " + decorLayout.surface().label() + ".");
+                ui.region(rightX - 1, btnY - 1, 12, 14, () -> act.moveHomeDecoration(d.id(), 1),
+                        "Pindah ke posisi berikutnya pada permukaan " + decorLayout.surface().label() + ".");
+            }
         }
     }
 
@@ -396,9 +429,14 @@ public final class JournalPanel {
             if (!nm.equals(a.getName())) nm += "…";
             Gfx.text(g, nm, ax + 23, ay + 7, on ? 0xFF8C2D27 : Pal.UI_MUTED);
             List<String> lines = Gfx.wrap(a.getDescription(), (int) cw - 18);
-            for (int k = 0; k < Math.min(3, lines.size()); k++) {
+            for (int k = 0; k < Math.min(2, lines.size()); k++) {
                 Gfx.text(g, lines.get(k), ax + 10, ay + 24 + k * 11, on ? Pal.UI_TEXT : 0xFF9A8A7A);
             }
+            String progress = null;
+            int awake = act.game().getClock().getAwakeMinutes();
+            if ("neg_kalong".equals(a.getId())) progress = "Tanpa tidur: " + formatAwake(awake) + " / 24j";
+            if ("neg_zombie".equals(a.getId())) progress = "Tanpa tidur: " + formatAwake(awake) + " / 48j";
+            if (progress != null) Gfx.text(g, progress, ax + 10, ay + chh - 12, on ? 0xFF8C2D27 : 0xFF8A6848);
             ui.region(ax, ay, cw, chh, null, (on ? "Tercapai: " : "Belum terbuka: ") + a.getDescription());
         }
         if (maxScroll > 0) {
@@ -407,6 +445,13 @@ public final class JournalPanel {
             Gfx.fill(g, x + w - 2, listY, 2, listH, Pal.UI_PAPER2);
             Gfx.fill(g, x + w - 2, sy, 2, sh, Pal.UI_WOOD3);
         }
+    }
+
+    private static String formatAwake(int minutes) {
+        int safe = Math.max(0, minutes);
+        int hours = safe / 60;
+        int mins = safe % 60;
+        return mins == 0 ? hours + "j" : hours + "j " + mins + "m";
     }
 
     // PROFIL

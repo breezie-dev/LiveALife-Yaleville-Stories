@@ -9,6 +9,7 @@ import yaleville.assets.Season;
 import yaleville.assets.TerrainArt;
 import yaleville.assets.TownArt;
 import yaleville.model.Collection;
+import yaleville.model.Catalog;
 import yaleville.model.Game;
 
 /*
@@ -313,7 +314,7 @@ public final class MapFactory {
         sunWindows(m, 124);
         int blanket = Pal.BLU2;
         boolean comfy = game.getPlayer().getLevel() >= 5;
-        m.add(new Prop("bed", InteriorArt.bed(blanket, c.has("f_selimut"), comfy), 12, 46)).solidRel(0, 4, 26, 32).interact("bed", "Tidur");
+        m.add(new Prop("bed", InteriorArt.bed(blanket, c.isHomeDecorationVisible("f_selimut"), comfy), 12, 46)).solidRel(0, 4, 26, 32).interact("bed", "Tidur");
         m.add(new Prop("wardrobe", InteriorArt.wardrobe(), 46, 18)).solidRel(0, 30, 26, 12).interact("wardrobe", "Lemari pakaian");
         m.add(new Prop("shelf", InteriorArt.bookshelf(false, 3), 76, 26)).solidRel(0, 26, 26, 8).interact("shelf_home", "Rak buku");
         m.add(new Prop("desk", InteriorArt.desk(true, true), 270, 40)).solidRel(0, 6, 34, 16).interact("desk", "Meja kerja (jurnal)");
@@ -330,22 +331,65 @@ public final class MapFactory {
         m.add(new Prop("armchair", InteriorArt.armchair(Pal.BLU2), 66, 116)).solidRel(0, 8, 20, 12);
         m.add(new Prop("plantd", InteriorArt.plant(1), 92, 150)).solidRel(3, 16, 10, 6);
         m.add(new Prop("rugbed", InteriorArt.rug(30, 16, Px.rgb("#e8d5b5"), Px.rgb("#b89a70"), false), 12, 86)).flat();
-        // dekorasi yang berkembang sesuai progres
-        if (c.has("f_karpet")) m.add(new Prop("rug2", InteriorArt.rug(70, 36, Px.rgb("#e8b860"), Px.rgb("#c0463f"), true), 125, 96)).flat();
-        if (c.has("f_tanaman")) m.add(new Prop("plant", InteriorArt.plant(0), 248, 40)).solidRel(3, 16, 10, 6);
-        if (c.has("f_lampu")) { m.add(new Prop("lamp", InteriorArt.standingLamp(), 106, 30)).solidRel(2, 26, 8, 4); m.lights.add(Light.lamp(112, 36, 34)); }
-        if (c.has("f_lukisan")) wallItem(m, "painting", InteriorArt.painting(0), 172, 12);
-        if (c.has("f_akuarium")) { m.add(new Prop("aquarium", new Px[]{InteriorArt.aquarium(0), InteriorArt.aquarium(1)}, 14, 128)).anim(1.2).solidRel(0, 18, 28, 12).interact("aquarium", "Akuarium"); m.lights.add(Light.always(28, 138, 20, 0xFF80D0FF)); }
-        if (c.has("f_gramofon")) m.add(new Prop("gramophone", InteriorArt.gramophone(), 288, 130)).solidRel(2, 16, 16, 10).interact("gramophone", "Gramofon");
-        if (c.has("f_rak_trofi")) m.add(new Prop("trophy", InteriorArt.trophyShelf(), 210, 24)).solidRel(0, 22, 36, 8).interact("trophy", "Rak trofi");
-        if (c.has("f_toples")) m.add(new Prop("jar", InteriorArt.jar(), 274, 36)).baseline(66);
-        if (c.has("f_rak_langka")) m.add(new Prop("rare", InteriorArt.bookshelf(false, 9), 180, 26)).solidRel(0, 26, 26, 8).interact("rare_books", "Rak buku langka");
-        if (c.has("f_foto_lama")) wallItem(m, "oldphoto", InteriorArt.oldPhoto(), 82, 6);
-        if (c.has("f_vas_sakura")) m.add(new Prop("vase", InteriorArt.vase(0), 54, 150)).solidRel(2, 14, 10, 6);
-        if (c.has("f_lentera")) m.add(new Prop("lantern", InteriorArt.paperLantern(), 230, 0)).overhead();
-        if (c.has("f_lentera")) m.lights.add(Light.lamp(236, 12, 24));
-        if (c.has("f_keranjang_panen")) m.add(new Prop("basket", InteriorArt.harvestBasket(), 236, 146)).solidRel(1, 8, 18, 8);
-        if (c.has("f_cemara_mini")) { m.add(new Prop("pine", InteriorArt.miniPine(), 296, 60)).solidRel(4, 18, 8, 6); m.lights.add(Light.always(304, 70, 16, 0xFFFFE080)); }
+        // Dekorasi dapat dipindah dari panel Koleksi, tetapi setiap item dibatasi pada
+        // jenis permukaan yang benar: lantai, dinding, meja, langit-langit, atau kasur.
+        Catalog.HomeSpot plant = Catalog.homeDecorationSpot("f_tanaman", c.homeDecorationPosition("f_tanaman"));
+        if (c.isHomeDecorationVisible("f_tanaman")) m.add(new Prop("plant", InteriorArt.plant(0), plant.x(), plant.y())).solidRel(3, 16, 10, 6);
+
+        Catalog.HomeSpot rug = Catalog.homeDecorationSpot("f_karpet", c.homeDecorationPosition("f_karpet"));
+        if (c.isHomeDecorationVisible("f_karpet")) m.add(new Prop("rug2", InteriorArt.rug(70, 36, Px.rgb("#e8b860"), Px.rgb("#c0463f"), true), rug.x(), rug.y())).flat();
+
+        Catalog.HomeSpot lamp = Catalog.homeDecorationSpot("f_lampu", c.homeDecorationPosition("f_lampu"));
+        if (c.isHomeDecorationVisible("f_lampu")) {
+            m.add(new Prop("lamp", InteriorArt.standingLamp(), lamp.x(), lamp.y())).solidRel(2, 26, 8, 4);
+            m.lights.add(Light.lamp(lamp.x() + 6, lamp.y() + 6, 34));
+        }
+
+        Catalog.HomeSpot painting = Catalog.homeDecorationSpot("f_lukisan", c.homeDecorationPosition("f_lukisan"));
+        if (c.isHomeDecorationVisible("f_lukisan")) wallItem(m, "painting", InteriorArt.painting(0), painting.x(), painting.y());
+
+        Catalog.HomeSpot aquarium = Catalog.homeDecorationSpot("f_akuarium", c.homeDecorationPosition("f_akuarium"));
+        if (c.isHomeDecorationVisible("f_akuarium")) {
+            m.add(new Prop("aquarium", new Px[]{InteriorArt.aquarium(0), InteriorArt.aquarium(1)}, aquarium.x(), aquarium.y())
+                    .anim(1.2).solidRel(0, 18, 28, 12).interact("aquarium", "Akuarium"));
+            m.lights.add(Light.always(aquarium.x() + 14, aquarium.y() + 10, 20, 0xFF80D0FF));
+        }
+
+        Catalog.HomeSpot gramophone = Catalog.homeDecorationSpot("f_gramofon", c.homeDecorationPosition("f_gramofon"));
+        if (c.isHomeDecorationVisible("f_gramofon")) m.add(new Prop("gramophone", InteriorArt.gramophone(), gramophone.x(), gramophone.y())
+                .solidRel(2, 16, 16, 10).interact("gramophone", "Gramofon"));
+
+        Catalog.HomeSpot trophy = Catalog.homeDecorationSpot("f_rak_trofi", c.homeDecorationPosition("f_rak_trofi"));
+        if (c.isHomeDecorationVisible("f_rak_trofi")) m.add(new Prop("trophy", InteriorArt.trophyShelf(), trophy.x(), trophy.y())
+                .baseline(trophy.baseline()).solidRel(0, 22, 36, 8).interact("trophy", "Rak trofi"));
+
+        Catalog.HomeSpot jar = Catalog.homeDecorationSpot("f_toples", c.homeDecorationPosition("f_toples"));
+        if (c.isHomeDecorationVisible("f_toples")) m.add(new Prop("jar", InteriorArt.jar(), jar.x(), jar.y()).baseline(jar.baseline()));
+
+        Catalog.HomeSpot rare = Catalog.homeDecorationSpot("f_rak_langka", c.homeDecorationPosition("f_rak_langka"));
+        if (c.isHomeDecorationVisible("f_rak_langka")) m.add(new Prop("rare", InteriorArt.bookshelf(false, 9), rare.x(), rare.y())
+                .solidRel(0, 26, 26, 8).interact("rare_books", "Rak buku langka"));
+
+        Catalog.HomeSpot photo = Catalog.homeDecorationSpot("f_foto_lama", c.homeDecorationPosition("f_foto_lama"));
+        if (c.isHomeDecorationVisible("f_foto_lama")) wallItem(m, "oldphoto", InteriorArt.oldPhoto(), photo.x(), photo.y());
+
+        Catalog.HomeSpot vase = Catalog.homeDecorationSpot("f_vas_sakura", c.homeDecorationPosition("f_vas_sakura"));
+        if (c.isHomeDecorationVisible("f_vas_sakura")) m.add(new Prop("vase", InteriorArt.vase(0), vase.x(), vase.y()).solidRel(2, 14, 10, 6));
+
+        Catalog.HomeSpot lantern = Catalog.homeDecorationSpot("f_lentera", c.homeDecorationPosition("f_lentera"));
+        if (c.isHomeDecorationVisible("f_lentera")) {
+            m.add(new Prop("lantern", InteriorArt.paperLantern(), lantern.x(), lantern.y()).overhead());
+            m.lights.add(Light.lamp(lantern.x() + 6, lantern.y() + 12, 24));
+        }
+
+        Catalog.HomeSpot basket = Catalog.homeDecorationSpot("f_keranjang_panen", c.homeDecorationPosition("f_keranjang_panen"));
+        if (c.isHomeDecorationVisible("f_keranjang_panen")) m.add(new Prop("basket", InteriorArt.harvestBasket(), basket.x(), basket.y()).solidRel(1, 8, 18, 8));
+
+        Catalog.HomeSpot pine = Catalog.homeDecorationSpot("f_cemara_mini", c.homeDecorationPosition("f_cemara_mini"));
+        if (c.isHomeDecorationVisible("f_cemara_mini")) {
+            m.add(new Prop("pine", InteriorArt.miniPine(), pine.x(), pine.y()).solidRel(4, 18, 8, 6));
+            m.lights.add(Light.always(pine.x() + 8, pine.y() + 10, 16, 0xFFFFE080));
+        }
         return m;
     }
 

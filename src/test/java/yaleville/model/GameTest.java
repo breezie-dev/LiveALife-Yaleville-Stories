@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
+import yaleville.assets.IconArt;
 import yaleville.quest.CounterQuest;
 import yaleville.quest.Quest;
 
@@ -197,9 +198,9 @@ class GameTest {
         Game g = new Game();
         Quest q = g.quest("earlybird");
         q.accept();
-        g.advanceTime();
+        g.setMinuteOfDay(12 * 60);
         g.doActivity("WALK", 10, 0, "jalan");
-        assertEquals(Quest.State.ACTIVE, q.getState(), "siang tidak dihitung");
+        assertEquals(Quest.State.ACTIVE, q.getState(), "aktivitas siang tidak dihitung sebagai aktivitas pagi");
         g.sleep();
         g.doActivity("WALK", 10, 0, "jalan");
         assertEquals(Quest.State.READY, q.getState());
@@ -347,7 +348,74 @@ class GameTest {
         List<String> ach = g.refreshAchievements();
         assertTrue(ach.contains("Gaya Yaleville"));
         assertTrue(g.buyUnlock(Catalog.get("f_karpet")).startsWith("Membeli"));
+        assertTrue(g.getCollection().isHomeDecorationVisible("f_karpet"), "dekorasi baru langsung tampil");
+        assertTrue(g.getCollection().toggleHomeDecoration("f_karpet"));
+        assertFalse(g.getCollection().isHomeDecorationVisible("f_karpet"), "dekorasi bisa disimpan dari tampilan rumah");
+        assertTrue(g.getCollection().toggleHomeDecoration("f_karpet"));
+        assertTrue(g.getCollection().isHomeDecorationVisible("f_karpet"), "dekorasi bisa ditampilkan kembali");
+        assertFalse(g.getCollection().toggleHomeDecoration("hat_jerami"), "item pakaian bukan dekorasi rumah");
         assertTrue(g.buyUnlock(Catalog.get("f_karpet")).contains("sudah"));
+    }
+
+    @Test
+    void everyHomeDecorationHasItsOwnMatchingPixelArtIcon() {
+        String[] ids = {"f_tanaman", "f_karpet", "f_lampu", "f_lukisan", "f_akuarium", "f_gramofon",
+                "f_rak_trofi", "f_selimut", "f_toples", "f_rak_langka", "f_foto_lama", "f_vas_sakura",
+                "f_lentera", "f_keranjang_panen", "f_cemara_mini"};
+        java.util.Set<String> signatures = new java.util.HashSet<>();
+        for (String id : ids) {
+            yaleville.assets.Px icon = IconArt.get(id);
+            assertNotNull(icon, id + " harus punya ikon");
+            assertEquals(16, icon.w, id + " lebar ikon");
+            assertEquals(16, icon.h, id + " tinggi ikon");
+            signatures.add(java.util.Arrays.toString(icon.p));
+        }
+        assertEquals(ids.length, signatures.size(), "setiap dekorasi harus memakai gambar ikon yang berbeda");
+    }
+
+    @Test
+    void decorationCanOnlyCycleWithinItsCorrectSurfaceAndRemembersPosition() {
+        Game g = new Game();
+        g.getPlayer().addCoins(200);
+        assertTrue(g.buyUnlock(Catalog.get("f_tanaman")).startsWith("Membeli"));
+        assertTrue(g.buyUnlock(Catalog.get("f_lukisan")).startsWith("Membeli"));
+        assertEquals(Catalog.DecorSurface.FLOOR, Catalog.homeDecorationLayout("f_tanaman").surface());
+        assertEquals(Catalog.DecorSurface.WALL, Catalog.homeDecorationLayout("f_lukisan").surface());
+        assertTrue(g.getCollection().moveHomeDecorationPosition("f_tanaman", 1));
+        assertEquals(1, g.getCollection().homeDecorationPosition("f_tanaman"));
+        assertFalse(g.getCollection().moveHomeDecorationPosition("hat_jerami", 1));
+        g.getCollection().restoreHomeDecorationPositions(new String[]{"f_tanaman:99", "f_lukisan:1", "hat_jerami:1"});
+        assertEquals(1, g.getCollection().homeDecorationPosition("f_tanaman"));
+        assertEquals(1, g.getCollection().homeDecorationPosition("f_lukisan"));
+        assertEquals(0, g.getCollection().homeDecorationPosition("hat_jerami"));
+        assertTrue(Catalog.homeDecorationLayout("f_karpet").surface() == Catalog.DecorSurface.FLOOR);
+        assertTrue(Catalog.homeDecorationLayout("f_lentera").surface() == Catalog.DecorSurface.CEILING);
+        assertTrue(Catalog.homeDecorationLayout("f_toples").surface() == Catalog.DecorSurface.TABLE);
+        assertTrue(Catalog.homeDecorationLayout("f_selimut").surface() == Catalog.DecorSurface.BED);
+    }
+
+    @Test
+    void zombieAchievementUnlocksAtExactlyFortyEightHoursWithoutBedSleep() {
+        Game g = new Game();
+        g.advanceMinutes(GameConstants.EXTREME_AWAKE_MINUTES - 1);
+        assertFalse(g.getAchievements().stream().anyMatch(a -> a.getId().equals("neg_zombie") && a.isUnlocked()));
+        List<String> messages = g.advanceMinutes(1);
+        assertTrue(g.getAchievements().stream().anyMatch(a -> a.getId().equals("neg_zombie") && a.isUnlocked()));
+        assertTrue(messages.contains("Achievement: Zombie Yaleville"));
+        assertTrue(g.flag("ach:zombie"));
+    }
+
+    @Test
+    void faintDoesNotResetTimeSinceLastChosenSleep() {
+        Game g = new Game();
+        g.advanceMinutes(20 * 60);
+        int before = g.getAwakeMinutes();
+        g.faint();
+        assertTrue(g.getAwakeMinutes() > before, "waktu yang dilewati saat pingsan ikut dihitung");
+        assertTrue(g.getAwakeMinutes() >= 24 * 60, "Kalong bisa terbuka dari waktu sejak terakhir tidur");
+        assertTrue(g.getAchievements().stream().anyMatch(a -> a.getId().equals("neg_kalong") && a.isUnlocked()));
+        g.sleep();
+        assertEquals(0, g.getAwakeMinutes(), "hanya tidur di kasur yang mengatur ulang penghitung");
     }
 
     @Test
@@ -372,16 +440,77 @@ class GameTest {
         assertNull(g.festivalGift(), "hadiah festival hanya sekali per musim");
     }
     @Test
-    void activityTimeAdvancesOneVisualPhaseAtATime() {
+    void advanceTimeAddsExactlyOneHourWithoutSkippingToTheNextPhase() {
         Game g = new Game();
+        assertEquals("07:00", g.getFormattedClock());
         assertEquals(0, g.getSlot());
+
         assertTrue(g.advanceTime());
-        assertEquals(1, g.getSlot());
+        assertEquals("08:00", g.getFormattedClock());
+        assertEquals(0, g.getSlot(), "pagi tetap pagi setelah hanya satu jam");
+
+        g.setMinuteOfDay(10 * 60);
         assertTrue(g.advanceTime());
-        assertEquals(2, g.getSlot());
-        assertTrue(g.advanceTime());
-        assertEquals(3, g.getSlot());
-        assertFalse(g.advanceTime(), "aktivitas tidak memajukan waktu melewati malam");
+        assertEquals("11:00", g.getFormattedClock());
+        assertEquals(1, g.getSlot(), "fase berubah hanya saat jam melewati batas visual");
+
+        g.setMinuteOfDay(23 * 60 + 30);
+        assertTrue(g.advanceTime(), "aktivitas tetap menambah waktu saat malam");
+        assertEquals(2, g.getDay());
+        assertEquals("00:30", g.getFormattedClock());
+    }
+
+    @Test
+    void successfulActivityAddsOneHourEvenWithoutAnActiveQuest() {
+        Game g = new Game();
+        Quest gym = g.quest("gym");
+        assertEquals(Quest.State.AVAILABLE, gym.getState());
+
+        List<String> messages = g.doActivity("GYM", 25, 5, "latihan bebas");
+
+        assertEquals("08:00", g.getFormattedClock());
+        assertEquals(0, gym.getProgress(), "aktivitas bebas tidak perlu quest aktif");
+        assertTrue(messages.get(0).contains("latihan bebas"));
+    }
+
+    @Test
+    void helpingResidentAddsOneHourAndRepeatedHelpDoesNotAddAnotherHour() {
+        Game g = new Game();
+
+        List<String> first = g.help("tono", 10);
+        assertTrue(first.get(0).startsWith("Kamu membantu"));
+        assertEquals("08:00", g.getFormattedClock());
+        assertEquals(1, g.stat("helps"));
+
+        List<String> second = g.help("tono", 10);
+        assertTrue(second.get(0).contains("sudah membantu"));
+        assertEquals("08:00", g.getFormattedClock(), "bantuan yang ditolak tidak boleh menghabiskan waktu");
+    }
+
+    @Test
+    void readingKnowledgeAddsOneHourAndOneKnowledgePoint() {
+        Game g = new Game();
+
+        List<String> messages = g.read(5);
+
+        assertEquals("08:00", g.getFormattedClock());
+        assertEquals(1, g.getPlayer().getKnowledge());
+        assertEquals(1, g.stat("kp.total"));
+        assertTrue(messages.stream().anyMatch(m -> m.contains("+1 KP")));
+    }
+
+    @Test
+    void unsuccessfulActivitiesDoNotAdvanceTime() {
+        Game g = new Game();
+        g.getPlayer().spendEnergy(95);
+        assertTrue(g.doActivity("GYM", 25, 5, "latihan").get(0).startsWith("Energi tidak cukup"));
+        assertEquals("07:00", g.getFormattedClock());
+
+        assertTrue(g.read(10).get(0).startsWith("Energi tidak cukup"));
+        assertEquals("07:00", g.getFormattedClock());
+
+        assertTrue(g.help("tono", 10).get(0).startsWith("Energi tidak cukup"));
+        assertEquals("07:00", g.getFormattedClock());
     }
 
     @Test

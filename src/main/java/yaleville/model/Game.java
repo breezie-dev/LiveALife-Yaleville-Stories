@@ -87,6 +87,8 @@ public class Game {
         if (getSlot() == 0) msgs.addAll(fire(new GameEvent(GameEvent.Type.EARLY, key)));
         msgs.addAll(fire(GameEvent.check()));
         for (String a : refreshAchievements()) msgs.add("Achievement: " + a);
+        // Aktivitas yang berhasil selalu menghabiskan satu jam, meskipun tidak terkait quest aktif.
+        msgs.addAll(advanceMinutes(GameConstants.MINUTES_PER_HOUR));
         return msgs;
     }
 
@@ -191,8 +193,8 @@ public class Game {
         if (!q.isFromBoard()) msgs.addAll(fire(new GameEvent(GameEvent.Type.HELP, q.getGiverId())));
         msgs.addAll(fire(GameEvent.check()));
 
-        // Tambah waktu +60 menit saat quest selesai, lalu tandai penerimaan hadiah hari ini
-        applyClockResult(clock.addMinutes(GameConstants.QUEST_TIME_BONUS_MINUTES), msgs);
+        // Penyelesaian quest juga menghabiskan satu jam.
+        msgs.addAll(advanceMinutes(GameConstants.QUEST_TIME_BONUS_MINUTES));
         if (coins > 0) today.add("quest_reward");
 
         List<String> ach = refreshAchievements();
@@ -276,6 +278,15 @@ public class Game {
 
     // Memeriksa prestasi; memberikan hadiahnya dan mengembalikan nama prestasi yang baru terbuka
     public List<String> refreshAchievements() {
+        // Sinkronkan flag dari penghitung waktu sebelum mengevaluasi katalog prestasi.
+        // Dengan begitu achievement tetap terbuka walau batas terlewati pada jalur waktu lain.
+        if (clock.getAwakeMinutes() >= GameConstants.KALONG_AWAKE_MINUTES && !flag("ach:kalong")) {
+            setFlag("ach:kalong");
+            bump("neg.kalong_count", 1);
+        }
+        if (clock.getAwakeMinutes() >= GameConstants.EXTREME_AWAKE_MINUTES && !flag("ach:zombie")) {
+            setFlag("ach:zombie");
+        }
         List<String> fresh = new ArrayList<>();
         for (int round = 0; round < 3; round++) {
             boolean any = false;
@@ -383,6 +394,8 @@ public class Game {
         msgs.addAll(fire(new GameEvent(GameEvent.Type.HELP, npc)));
         msgs.addAll(fire(GameEvent.check()));
         for (String a : refreshAchievements()) msgs.add("Achievement: " + a);
+        // Membantu warga adalah kegiatan tersendiri: selalu +1 jam, bukan hanya jika quest aktif.
+        msgs.addAll(advanceMinutes(GameConstants.MINUTES_PER_HOUR));
         return msgs;
     }
 
@@ -403,6 +416,8 @@ public class Game {
         if (getSlot() == 0) msgs.addAll(fire(new GameEvent(GameEvent.Type.EARLY, "READ")));
         msgs.addAll(fire(GameEvent.check()));
         for (String a : refreshAchievements()) msgs.add("Achievement: " + a);
+        // Membaca pengetahuan juga kegiatan satu jam, terlepas dari quest Bookworm.
+        msgs.addAll(advanceMinutes(GameConstants.MINUTES_PER_HOUR));
         return msgs;
     }
 
@@ -528,17 +543,19 @@ public class Game {
         clock.restore(clock.getDay(), clock.getMinutesOfDay(), clock.getAccumulatorSeconds(), m);
     }
 
-    // Memajukan fase waktu (Pagi -> Siang -> Sore -> Malam). True jika berubah
+    // Memajukan waktu dalam jumlah menit yang tepat dan memproses pergantian hari/achievement.
+    public List<String> advanceMinutes(int minutes) {
+        List<String> msgs = new ArrayList<>();
+        if (minutes <= 0) return msgs;
+        applyClockResult(clock.addMinutes(minutes), msgs);
+        for (String a : refreshAchievements()) msgs.add("Achievement: " + a);
+        return msgs;
+    }
+
+    // Satu langkah waktu aktivitas = tepat satu jam, tidak meloncat ke batas fase visual.
+    // Tetap dapat dipanggil pada fase malam; jika melewati tengah malam, hari diproses normal.
     public boolean advanceTime() {
-        int currentSlot = getSlot();
-        if (currentSlot >= 3) return false;
-        int targetMinutes = GameClock.slotToMinutes(currentSlot + 1);
-        int delta = targetMinutes - clock.getMinutesOfDay();
-        if (delta > 0) {
-            List<String> msgs = new ArrayList<>();
-            applyClockResult(clock.addMinutes(delta), msgs);
-            refreshAchievements();
-        }
+        advanceMinutes(GameConstants.MINUTES_PER_HOUR);
         return true;
     }
 
@@ -561,18 +578,14 @@ public class Game {
 
     // Pingsan karena kelelahan: bangun esok hari pukul 12:00, mencatat statistik pingsan
     public List<String> faint() {
-        clock.faintToNoon();
+        GameClock.TickResult timeResult = clock.faintToNoon();
+        List<String> msgs = new ArrayList<>();
+        applyClockResult(timeResult, msgs);
         int currentDay = getDay();
-        today.clear();
-        if (lastActiveDay < currentDay - 1) streak = 0;
         int recover = Math.max(1, (player.getMaxEnergy() * GameConstants.FAINT_RECOVERY_PERCENT) / 100);
         player.restoreEnergy(recover);
         bump("faint.count", 1);
-        int reset = quests.newDay(currentDay);
-        List<String> msgs = new ArrayList<>();
-        msgs.add("Kamu pingsan karena kelelahan! Bangun di Hari ke-" + currentDay + " pukul " + clock.formatted() + ".");
-        if (reset > 0) msgs.add(reset + " quest kembali tersedia.");
-        if ((currentDay - 1) % DAYS_PER_SEASON == 0) msgs.add("Musim " + SEASONS[getSeason()] + " tiba di Yaleville!");
+        msgs.add("Kamu pingsan karena kelelahan! Bangun di Hari ke-" + currentDay + " pukul " + clock.formatted() + ". Waktu sejak tidur tetap dihitung.");
         fire(GameEvent.check());
         for (String a : refreshAchievements()) msgs.add("Achievement: " + a);
         return msgs;

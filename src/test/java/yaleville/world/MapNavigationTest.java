@@ -11,12 +11,34 @@ import org.junit.jupiter.api.Test;
 
 import yaleville.assets.CastLooks;
 import yaleville.assets.CharacterArt;
+import yaleville.model.Catalog;
 import yaleville.model.Game;
 import yaleville.story.Story;
 
 class MapNavigationTest {
     // Urutan sama dengan daftar pintu di bawah (gym, perpustakaan, rumah, swalayan, rumah Bu Rahma, balai desa)
     private static final String[] INTERIORS = {"gym", "library", "home", "shop", "rahma", "hall"};
+
+    @Test
+    void homeDecorationsUseTheirSelectedAnchorsAndKeepSurfaceRestrictions() {
+        Game game = new Game();
+        game.unlock("f_karpet");
+        game.unlock("f_lukisan");
+        assertTrue(game.getCollection().moveHomeDecorationPosition("f_karpet", 1));
+        assertTrue(game.getCollection().moveHomeDecorationPosition("f_lukisan", 1));
+
+        WorldMap home = MapFactory.build("home", game);
+        Catalog.HomeSpot rugSpot = Catalog.homeDecorationSpot("f_karpet", 1);
+        Catalog.HomeSpot paintingSpot = Catalog.homeDecorationSpot("f_lukisan", 1);
+        Prop rug = home.props.stream().filter(p -> "rug2".equals(p.id)).findFirst().orElseThrow();
+        Prop painting = home.props.stream().filter(p -> "painting".equals(p.id)).findFirst().orElseThrow();
+        assertEquals(rugSpot.x(), rug.x);
+        assertEquals(rugSpot.y(), rug.y);
+        assertEquals(paintingSpot.x(), painting.x);
+        assertEquals(paintingSpot.y(), painting.y);
+        assertEquals(Catalog.DecorSurface.FLOOR, Catalog.homeDecorationLayout("f_karpet").surface());
+        assertEquals(Catalog.DecorSurface.WALL, Catalog.homeDecorationLayout("f_lukisan").surface());
+    }
 
     @Test
     void winterParkHasFrozenLakeWithoutDucksOrLilypads() {

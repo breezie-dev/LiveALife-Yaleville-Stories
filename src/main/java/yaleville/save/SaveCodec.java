@@ -71,6 +71,13 @@ public final class SaveCodec {
         p.setProperty("ach", joinNames(g));
         Collection c = g.getCollection();
         p.setProperty("unlocked", String.join("|", c.unlocked()));
+        p.setProperty("homeDecorHidden", String.join("|", c.hiddenHomeDecorations()));
+        StringBuilder decorPositions = new StringBuilder();
+        for (Map.Entry<String, Integer> entry : c.homeDecorationPositions().entrySet()) {
+            if (decorPositions.length() > 0) decorPositions.append('|');
+            decorPositions.append(entry.getKey()).append(':').append(entry.getValue());
+        }
+        p.setProperty("homeDecorPositions", decorPositions.toString());
         StringBuilder eq = new StringBuilder();
         for (Map.Entry<Catalog.Category, String> e : c.equippedAll().entrySet()) {
             if (eq.length() > 0) eq.append('|');
@@ -142,6 +149,8 @@ public final class SaveCodec {
             // koleksi dulu, agar kapasitas tas sudah benar sebelum isi tas dimuat
             for (String id : split(p.getProperty("unlocked", ""), "\\|")) g.unlock(id);
             Collection c = g.getCollection();
+            c.restoreHiddenHomeDecorations(split(p.getProperty("homeDecorHidden", ""), "\\|"));
+            c.restoreHomeDecorationPositions(split(p.getProperty("homeDecorPositions", ""), "\\|"));
             for (String kv : split(p.getProperty("equipped", ""), "\\|")) {
                 String[] a = kv.split(":");
                 if (a.length != 2) continue;

@@ -188,15 +188,57 @@ public final class IconArt {
         SRC.put(id, rows); 
         }
 
-    public static boolean exists(String id) { 
-        return SRC.containsKey(id) || WardrobeArt.hasIcon(id); 
+    public static boolean exists(String id) {
+        return SRC.containsKey(id) || WardrobeArt.hasIcon(id) || furnitureIcon(id) != null;
+    }
+
+    // Skalakan sprite asli secara nearest-neighbour ke kanvas ikon 16x16 agar bentuk tetap pixel-art.
+    private static Px fitDecorationIcon(Px source) {
+        if (source == null) return null;
+        Px out = new Px(16, 16);
+        double scale = Math.min(16.0 / source.w, 16.0 / source.h);
+        int dw = Math.max(1, Math.min(16, (int) Math.round(source.w * scale)));
+        int dh = Math.max(1, Math.min(16, (int) Math.round(source.h * scale)));
+        int ox = (16 - dw) / 2, oy = (16 - dh) / 2;
+        for (int y = 0; y < dh; y++) for (int x = 0; x < dw; x++) {
+            int sx = Math.min(source.w - 1, (int) (x * source.w / (double) dw));
+            int sy = Math.min(source.h - 1, (int) (y * source.h / (double) dh));
+            out.set(ox + x, oy + y, source.get(sx, sy));
         }
+        return out;
+    }
+
+    /** Mengembalikan miniatur gambar dekorasi yang sama dengan sprite yang diletakkan di rumah. */
+    private static Px furnitureIcon(String id) {
+        if (id == null || !id.startsWith("f_")) return null;
+        Px source = switch (id) {
+            case "f_tanaman" -> InteriorArt.plant(0);
+            case "f_karpet" -> InteriorArt.rug(54, 30, Px.rgb("#e8b860"), Px.rgb("#c0463f"), true);
+            case "f_lampu" -> InteriorArt.standingLamp();
+            case "f_lukisan" -> InteriorArt.painting(0);
+            case "f_akuarium" -> InteriorArt.aquarium(0);
+            case "f_gramofon" -> InteriorArt.gramophone();
+            case "f_rak_trofi" -> InteriorArt.trophyShelf();
+            case "f_selimut" -> InteriorArt.blanketIcon();
+            case "f_toples" -> InteriorArt.jar();
+            case "f_rak_langka" -> InteriorArt.bookshelf(false, 9);
+            case "f_foto_lama" -> InteriorArt.oldPhoto();
+            case "f_vas_sakura" -> InteriorArt.vase(0);
+            case "f_lentera" -> InteriorArt.paperLantern();
+            case "f_keranjang_panen" -> InteriorArt.harvestBasket();
+            case "f_cemara_mini" -> InteriorArt.miniPine();
+            default -> null;
+        };
+        return fitDecorationIcon(source);
+    }
 
     // Ikon berdasarkan id
     public static synchronized Px get(String id) {
         return CACHE.computeIfAbsent(id, k -> {
             Px wardrobe = WardrobeArt.icon(k);
             if (wardrobe != null) return wardrobe;
+            Px furniture = furnitureIcon(k);
+            if (furniture != null) return furniture;
             String[] r = SRC.get(k);
             if (r == null) {
                 if (k.startsWith("f_")) r = SRC.get("furniture");

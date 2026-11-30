@@ -2,7 +2,7 @@ package yaleville.model;
 
 /*
  * Mengelola waktu dinamis 24 jam (00:00 - 23:59), pergantian hari otomatis,
- * serta pelacakan durasi terjaga pemain (untuk achievement begadang/Kalong).
+ * serta pelacakan durasi waktu sejak pemain terakhir memilih tidur (untuk achievement Kalong/Zombie).
  */
 public class GameClock {
     private int day = 1;
@@ -56,12 +56,21 @@ public class GameClock {
         awakeMinutes = 0;
     }
 
-    // Pingsan karena kelelahan: hari +1, bangun pukul 12:00 siang, durasi terjaga reset
-    public void faintToNoon() {
+    // Pingsan bukan tidur yang dipilih pemain. Waktu yang dilewati sampai siang esok
+    // tetap dihitung sebagai waktu sejak terakhir kali memilih tidur di kasur.
+    public TickResult faintToNoon() {
+        int previousAwake = awakeMinutes;
+        int elapsedUntilNoon = GameConstants.MINUTES_PER_DAY
+                - minutesOfDay + GameConstants.FAINT_WAKE_TIME_MINUTES;
+        awakeMinutes += elapsedUntilNoon;
         day++;
         minutesOfDay = GameConstants.FAINT_WAKE_TIME_MINUTES;
         accumulatorSeconds = 0.0;
-        awakeMinutes = 0;
+        boolean kalong = previousAwake < GameConstants.KALONG_AWAKE_MINUTES
+                && awakeMinutes >= GameConstants.KALONG_AWAKE_MINUTES;
+        boolean extreme = previousAwake < GameConstants.EXTREME_AWAKE_MINUTES
+                && awakeMinutes >= GameConstants.EXTREME_AWAKE_MINUTES;
+        return new TickResult(1, kalong, extreme);
     }
 
     // Memulihkan state persis dari file simpanan tanpa reset ke 07:00

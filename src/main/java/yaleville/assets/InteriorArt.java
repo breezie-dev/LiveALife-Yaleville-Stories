@@ -64,6 +64,22 @@ public final class InteriorArt {
         return p;
     }
 
+
+    /** Ikon selimut perca yang dikenali sebagai kain/karpet lipat, bukan ikon furnitur generik. */
+    public static Px blanketIcon() {
+        Px p = new Px(18, 16);
+        p.box(1, 2, 16, 12, Px.rgb("#5f8db0"), Pal.INK2);
+        int[] colors = {Pal.RED3, Pal.GOLD3, Pal.GRN4, Pal.PUR3, Pal.BLU3, Pal.PINK};
+        for (int y = 4; y < 13; y += 4) for (int x = 3; x < 16; x += 4) {
+            p.rect(x, y, 3, 3, colors[((x - 3) / 4 + (y - 4) / 4) % colors.length]);
+        }
+        p.hline(2, 15, 3, Pal.CREAM);
+        p.hline(2, 15, 13, Pal.CREAM);
+        p.vline(3, 4, 12, Pal.CREAM2);
+        p.vline(15, 4, 12, Pal.CREAM2);
+        return p;
+    }
+
     public static Px bed(int blanket, boolean quilt, boolean comfy) {
         Px p = new Px(26, 38);
         p.rect(0, 0, 26, 8, Pal.WOOD1);

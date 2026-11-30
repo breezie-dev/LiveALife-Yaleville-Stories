@@ -23,6 +23,7 @@ import yaleville.assets.WardrobeArt;
 import yaleville.audio.Sfx;
 import yaleville.model.Catalog;
 import yaleville.model.Game;
+import yaleville.model.GameConstants;
 import yaleville.model.Inventory;
 import yaleville.model.Item;
 import yaleville.model.Player;
@@ -611,6 +612,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
     private void favor(String id) {
         Player p = game.getPlayer();
         int e0 = p.getEnergy();
+        int previousSlot = game.getSlot();
         List<String> m = game.help(id, Story.favorCost(id));
         if (p.getEnergy() >= e0) {
             Sfx.error();
@@ -618,6 +620,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             say(Cast.NARRATOR, m.get(0), null);
             return;
         }
+        syncTimePhase(previousSlot);
         dialog.hide();
         Npc n = world.npc(id);
         String pose = id.equals("tono") ? "SWEEP" : id.equals("wulan") ? "WATER" : "LIFT";
@@ -681,8 +684,10 @@ public final class GameController implements UiActions, TitleScreen.Actions {
     // Melaporkan quest: hadiah, animasi, banner, level up, prestasi, dan ending jika ada
     private void rewardSequence(Quest q, String speaker) {
         int lv0 = game.getPlayer().getLevel();
+        int previousSlot = game.getSlot();
         java.util.Set<String> owned = new java.util.HashSet<>(game.getCollection().unlocked());
         List<String> msgs = game.turnIn(q);
+        syncTimePhase(previousSlot);
         List<String> newWear = new ArrayList<>();
         for (String u : game.getCollection().unlocked()) {
             Catalog.Def d = Catalog.get(u);
@@ -978,6 +983,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
     private void activity(String key, String scene, int energy, int coins, String pose, 
         Prop p, double px, double py, double dy, int dir, double secs) {
         Player pl = game.getPlayer();
+        int previousSlot = game.getSlot();
         int e0 = pl.getEnergy(), c0 = pl.getCoins();
         String done = switch (scene) {
             case "GYM" -> "Kamu latihan treadmill 20 menit. Keringat bercucuran!";
@@ -994,6 +1000,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             say(Cast.NARRATOR, m.get(0), null);
             return;
         }
+        syncTimePhase(previousSlot);
         int spentE = e0 - pl.getEnergy(), spentC = c0 - pl.getCoins();
         Sfx.confirm();
         floatAtPlayer("-" + spentE, "energy", 0xFFFFB454, spentC > 0 ? -20 : 0);
@@ -1005,7 +1012,6 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             lines.add(new Story.Line(Cast.NARRATOR, m.get(0)));
             for (int i = 1; i < m.size(); i++) questToast(m.get(i));
             for (String a : game.refreshAchievements()) achievementToast(a);
-            advanceTime(lines);
             finishEnergyAction(lines);
         });
     }
@@ -1044,15 +1050,29 @@ public final class GameController implements UiActions, TitleScreen.Actions {
     private String activityFx;
     private Prop activityProp;
 
-    private void advanceTime(List<Story.Line> lines) {
-        int prevSlot = game.getSlot();
-        if (!game.advanceTime()) return;
+    // Menyelaraskan transisi pencahayaan setelah model memajukan waktu.
+    private void syncTimePhase(int previousSlot) {
         int nextSlot = game.getSlot();
-        if (nextSlot != prevSlot) {
-            phaseFrom = prevSlot;
+        if (nextSlot != previousSlot) {
+            phaseFrom = previousSlot;
             phaseTo = nextSlot;
             phaseBlend = 0;
             Sfx.setNight(nextSlot >= 3);
+        }
+    }
+
+    // Istirahat, minum air, dan minum teh masing-masing menghabiskan 30 menit.
+    private List<String> passThirtyMinutes() {
+        int previousSlot = game.getSlot();
+        List<String> messages = game.advanceMinutes(GameConstants.MINUTES_PER_HALF_HOUR);
+        syncTimePhase(previousSlot);
+        return messages;
+    }
+
+    private void appendTimeMessages(List<String> messages, List<Story.Line> lines) {
+        for (String message : messages) {
+            if (message.startsWith("Achievement: ")) achievementToast(message.substring(13));
+            else lines.add(new Story.Line(Cast.NARRATOR, message));
         }
     }
 
@@ -1074,6 +1094,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
 
     private void activityWalk() {
         Player pl = game.getPlayer();
+        int previousSlot = game.getSlot();
         int e0 = pl.getEnergy();
         List<String> m = game.doActivity("WALK", 10, 0, "Kamu berjalan santai mengelilingi taman.");
         if (pl.getEnergy() >= e0) {
@@ -1082,6 +1103,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             say(Cast.NARRATOR, m.get(0), null);
             return;
         }
+        syncTimePhase(previousSlot);
         Sfx.confirm();
         floatAtPlayer("-10", "energy", 0xFFFFB454, 0);
         busy = true;
@@ -1105,7 +1127,6 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             lines.add(new Story.Line(Cast.NARRATOR, m.get(0)));
             for (int i = 1; i < m.size(); i++) questToast(m.get(i));
             for (String a : game.refreshAchievements()) achievementToast(a);
-            advanceTime(lines);
             finishEnergyAction(lines);
         });
     }
@@ -1116,6 +1137,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
 
     private void readShelf(Prop p) {
         Player pl = game.getPlayer();
+        int previousSlot = game.getSlot();
         int e0 = pl.getEnergy();
         List<String> m = game.read(5);
         if (pl.getEnergy() >= e0) {
@@ -1123,6 +1145,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             say(Cast.NARRATOR, m.get(0), null);
             return;
         }
+        syncTimePhase(previousSlot);
         Sfx.pickup();
         floatAtPlayer("-5", "energy", 0xFFFFB454, 0);
         cutscene("SIT", p, Double.NaN, 0, 0, U, 1.6, () -> {
@@ -1168,8 +1191,11 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             game.getPlayer().restoreEnergy(energy);
             Sfx.pickup();
             floatAtPlayer("+" + energy, "energy", 0xFF8FE3A8, 0);
+            List<Story.Line> lines = new ArrayList<>();
+            lines.add(new Story.Line(Cast.NARRATOR, text + " (+" + energy + " energi)"));
+            appendTimeMessages(passThirtyMinutes(), lines);
             saveNow();
-            say(Cast.NARRATOR, text + " (+" + energy + " energi)", null);
+            play(lines, null);
         });
     }
 
@@ -1181,7 +1207,11 @@ public final class GameController implements UiActions, TitleScreen.Actions {
         game.getPlayer().restoreEnergy(energy);
         Sfx.pickup();
         floatAtPlayer("+" + energy, "energy", 0xFF8FE3A8, 0);
-        say(Cast.NARRATOR, text + " (+" + energy + " energi)", null);
+        List<Story.Line> lines = new ArrayList<>();
+        lines.add(new Story.Line(Cast.NARRATOR, text + " (+" + energy + " energi)"));
+        appendTimeMessages(passThirtyMinutes(), lines);
+        saveNow();
+        play(lines, null);
     }
 
     private void tea() {
@@ -1195,9 +1225,12 @@ public final class GameController implements UiActions, TitleScreen.Actions {
         floatAtPlayer("+15", "energy", 0xFF8FE3A8, 0);
         Npc r = world.npc("rahma");
         if (r != null) renderer.particles.add(Particles.Kind.HEART, r.x, r.y - 28, 0, -10, 1.4, 0xFFE86F9A);
+        List<Story.Line> lines = new ArrayList<>();
+        lines.add(new Story.Line("rahma", "Teh melati hangat, resep almarhum suamiku. Minumlah pelan-pelan, Nak.", Face.HAPPY));
+        lines.add(new Story.Line(Cast.NARRATOR, "Tehnya harum dan manis. Badanmu terasa hangat (+15 energi, persahabatan Bu Rahma naik)."));
+        appendTimeMessages(passThirtyMinutes(), lines);
         saveNow();
-        play(List.of(new Story.Line("rahma", "Teh melati hangat, resep almarhum suamiku. Minumlah pelan-pelan, Nak.", Face.HAPPY),
-                new Story.Line(Cast.NARRATOR, "Tehnya harum dan manis. Badanmu terasa hangat (+15 energi, persahabatan Bu Rahma naik).")), null);
+        play(lines, null);
     }
 
     private void photo() {
@@ -1348,6 +1381,47 @@ public final class GameController implements UiActions, TitleScreen.Actions {
     }
 
     @Override
+    public void moveHomeDecoration(String id, int direction) {
+        if (!game.getCollection().moveHomeDecorationPosition(id, direction)) {
+            fx.toast("Dekorasi ini tidak punya posisi lain pada permukaan tersebut.", "close");
+            return;
+        }
+        Catalog.DecorLayout layout = Catalog.homeDecorationLayout(id);
+        int position = game.getCollection().homeDecorationPosition(id) + 1;
+        int total = layout == null ? 1 : layout.spots().size();
+        if (world != null && world.map != null && "home".equals(world.map.id)) {
+            double px = world.player.x;
+            double py = world.player.y;
+            int facing = world.player.dir;
+            world.enter(map("home"), px, py, facing);
+        }
+        Catalog.Def def = Catalog.get(id);
+        String name = def == null ? "Dekorasi" : def.name();
+        String surface = layout == null ? "posisi" : layout.surface().label().toLowerCase();
+        fx.toast(name + " dipindah ke " + surface + " " + position + "/" + total + ".", "star");
+        saveNow();
+    }
+
+    @Override
+    public void toggleHomeDecoration(String id) {
+        if (!game.getCollection().toggleHomeDecoration(id)) {
+            fx.toast("Dekorasi itu belum kamu miliki.", "close");
+            return;
+        }
+        boolean shown = game.getCollection().isHomeDecorationVisible(id);
+        if (world != null && world.map != null && "home".equals(world.map.id)) {
+            double px = world.player.x;
+            double py = world.player.y;
+            int facing = world.player.dir;
+            world.enter(map("home"), px, py, facing);
+        }
+        Catalog.Def def = Catalog.get(id);
+        String name = def == null ? "Dekorasi" : def.name();
+        fx.toast(name + (shown ? " ditampilkan di rumah." : " disimpan dari tampilan rumah."), "star");
+        saveNow();
+    }
+
+    @Override
     public void buyItem(Item it) {
         String r = game.buy(it);
         if (r.startsWith("Membeli")) {
@@ -1367,8 +1441,9 @@ public final class GameController implements UiActions, TitleScreen.Actions {
         String r = game.buyUnlock(d);
         if (r.startsWith("Membeli")) {
             Sfx.coin();
-            shop.say(r + (d.category() == Catalog.Category.FURNITURE 
-            ? " Sudah dipasang di rumahmu!" : " Pakai lewat Profil (P)."), true);
+            shop.say(r + (d.category() == Catalog.Category.FURNITURE
+            ? " Buka Tas [I] > Koleksi > Dekorasi untuk menampilkan atau menyimpannya dari rumah."
+            : " Pakai lewat Profil (P)."), true);
             for (String a : game.refreshAchievements()) achievementToast(a);
             refreshLook();
         } else {
