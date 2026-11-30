@@ -19,6 +19,23 @@ class MapNavigationTest {
     private static final String[] INTERIORS = {"gym", "library", "home", "shop", "rahma", "hall"};
 
     @Test
+    void winterParkHasFrozenLakeWithoutDucksOrLilypads() {
+        WorldMap springPark = MapFactory.build("park", new Game());
+        assertEquals(2, springPark.npcs.stream().filter(n -> n.id().startsWith("duck")).count());
+        assertEquals(2, springPark.props.stream().filter(p -> "lily".equals(p.id)).count());
+
+        Game winter = new Game();
+        winter.restore(22, 0, 0, 0);
+        assertEquals(3, winter.getSeason(), "Hari 22 tetap musim dingin");
+        WorldMap winterPark = MapFactory.build("park", winter);
+        assertTrue(winterPark.npcs.stream().noneMatch(n -> n.id().startsWith("duck")));
+        assertTrue(winterPark.props.stream().noneMatch(p -> "lily".equals(p.id)));
+        Prop pond = winterPark.props.stream().filter(p -> "pond".equals(p.interact)).findFirst().orElseThrow();
+        assertEquals("Lihat danau beku", pond.label);
+        assertTrue(Story.inspect("pond", winter.getSeason(), 0).contains("membeku"));
+    }
+
+    @Test
     void everyBuildingHasAReachableDoorAndSolidWalls() {
         WorldMap square = MapFactory.build("square", new Game());
         int[][] doors = {
@@ -89,6 +106,58 @@ class MapNavigationTest {
             }
             assertNotNull(reached, INTERIORS[i] + " doorway should trigger during real movement");
             assertEquals(INTERIORS[i], reached.target(), "player should enter the intended building");
+        }
+    }
+
+    @Test
+    void everyGatheredMissionEndingCanSendResidentsBackToTheirRoutines() {
+        // Ketiga penyelesaian misi menggunakan ending() yang sama:
+        // Warga Teladan, Hati Yaleville, dan Legenda Yaleville.
+        String[] endings = {"lurah", "heart", "legacy"};
+        String[] ids = {"bayu", "sari", "dina", "rahma", "anto", "lurah"};
+        double[][] ceremony = {{284, 226}, {300, 236}, {340, 236}, {356, 226}, {268, 240}, {320, 214}};
+        String[] destinations = {"gym", "shop", "library", "rahma", "park", "square"};
+
+        for (String ending : endings) {
+            Game game = new Game();
+            WorldMap square = MapFactory.build("square", game);
+            World world = new World(CastLooks.of("nara"));
+            world.enter(square, 320, 238, CharacterArt.UP);
+            world.npcs.removeIf(n -> Set.of(ids).contains(n.id));
+
+            for (int i = 0; i < ids.length; i++) {
+                world.npcs.add(new Npc(new NpcSpot(ids[i], ceremony[i][0], ceremony[i][1], CharacterArt.DOWN, 0, null),
+                        CastLooks.of(ids[i])));
+            }
+
+            for (int i = 0; i < ids.length; i++) {
+                String id = ids[i];
+                String target = destinations[i];
+                double x;
+                double y;
+                if ("square".equals(target)) {
+                    NpcSpot home = square.npcs.stream().filter(n -> id.equals(n.id())).findFirst().orElseThrow();
+                    x = home.x();
+                    y = home.y();
+                } else {
+                    Exit door = square.exits.stream().filter(e -> target.equals(e.target())).findFirst().orElseThrow();
+                    x = door.x() + door.w() / 2.0;
+                    y = door.y() + door.h() / 2.0;
+                }
+
+                assertTrue(world.walkNpcTo(id, x, y), ending + ": " + id + " should receive a return route");
+                Npc npc = world.npc(id);
+                assertNotNull(npc, ending + ": " + id + " should remain visible while walking");
+                if (!"square".equals(target)) {
+                    assertFalse(npc.path.isEmpty(), ending + ": " + id + " should visibly walk instead of disappearing immediately");
+                }
+                for (int frame = 0; frame < 1200 && (!npc.path.isEmpty() || npc.moving); frame++) {
+                    world.update(1.0 / 60.0);
+                }
+                assertTrue(npc.path.isEmpty(), ending + ": " + id + " should finish the return route");
+                assertTrue(Math.hypot(npc.x - x, npc.y - y) < 1.1,
+                        ending + ": " + id + " should reach their correct routine location");
+            }
         }
     }
 

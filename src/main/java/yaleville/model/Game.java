@@ -219,7 +219,8 @@ public class Game {
                 msgs.add("Tas penuh: " + it.getName() + " ditukar " + refund + " koin.");
             }
         }
-        for (String id : b.unlocks()) {
+        for (String originalId : b.unlocks()) {
+            String id = resolveRewardUnlock(originalId);
             if (unlock(id)) {
                 Catalog.Def d = Catalog.get(id);
                 unlocks.add(d.name());
@@ -239,6 +240,27 @@ public class Game {
             }
         }
         return new RewardResult(0, 0, items, unlocks, List.of(), List.of(), msgs);
+    }
+
+    // Hadiah jahitan Bu Rahma menyesuaikan avatar: Nara mendapat gaun, Arka mendapat kemeja.
+    public String resolveRewardUnlock(String id) {
+        if ("outfit_gaun".equals(id) && "arka".equals(player.getAvatar())) return "outfit_kemeja_hati";
+        return id;
+    }
+
+    // Deskripsi hadiah yang sudah disesuaikan dengan avatar pemain.
+    public List<String> describeReward(RewardBundle bundle) {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<Item, Integer> e : bundle.items().entrySet()) {
+            out.add(e.getKey().getName() + (e.getValue() > 1 ? " x" + e.getValue() : ""));
+        }
+        for (String originalId : bundle.unlocks()) {
+            Catalog.Def d = Catalog.get(resolveRewardUnlock(originalId));
+            if (d != null) out.add(d.name() + " (" + d.category().label() + ")");
+        }
+        if (bundle.knowledge() > 0) out.add(bundle.knowledge() + " Poin Pengetahuan");
+        if (bundle.stamina() > 0) out.add("Stamina Boost (+" + bundle.stamina() + " energi maks)");
+        return out;
     }
 
     // Membuka item katalog (dan rak trofi otomatis untuk lencana pertama)
@@ -316,9 +338,12 @@ public class Game {
      */
     public List<String> grantRetroactiveWardrobe() {
         List<String> fresh = new ArrayList<>();
+        // Migrasikan hadiah gaun dari save lama Arka menjadi kemeja, termasuk bila sedang dipakai.
+        if ("arka".equals(player.getAvatar())) collection.replaceUnlock("outfit_gaun", "outfit_kemeja_hati");
         for (Quest q : quests.all()) {
             if (stat("done." + q.getId()) <= 0) continue;
-            for (String u : q.getBonus().unlocks()) {
+            for (String originalId : q.getBonus().unlocks()) {
+                String u = resolveRewardUnlock(originalId);
                 Catalog.Def d = Catalog.get(u);
                 if (d != null && d.category().wearable() && collection.unlock(u)) fresh.add(d.name());
             }
@@ -370,7 +395,10 @@ public class Game {
         }
         player.spendEnergy(energyCost);
         bump("act.READ", 1);
+        player.addKnowledge(1);
+        bump("kp.total", 1);
         msgs.add("Kamu membaca dengan saksama (-" + energyCost + " energi).");
+        msgs.add("Pengetahuan bertambah: +1 KP.");
         msgs.addAll(fire(new GameEvent(GameEvent.Type.READ, "library")));
         if (getSlot() == 0) msgs.addAll(fire(new GameEvent(GameEvent.Type.EARLY, "READ")));
         msgs.addAll(fire(GameEvent.check()));

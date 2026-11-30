@@ -5,6 +5,7 @@ import yaleville.assets.InteriorArt;
 import yaleville.assets.NatureArt;
 import yaleville.assets.Pal;
 import yaleville.assets.Px;
+import yaleville.assets.Season;
 import yaleville.assets.TerrainArt;
 import yaleville.assets.TownArt;
 import yaleville.model.Collection;
@@ -222,13 +223,16 @@ public final class MapFactory {
         m.block(156, 111, 56, 130);
         m.block(109, 126, 150, 100);
         m.block(93, 142, 182, 68);
-        // dekorasi kolam
-        m.add(new Prop("lily", NatureArt.lilyPad(), 132, 168)).flat();
-        m.add(new Prop("lily", NatureArt.lilyPad(), 214, 186)).flat();
+        // Dekorasi kolam: teratai dan bebek hanya muncul saat air tidak membeku.
+        if (season != Season.WINTER) {
+            m.add(new Prop("lily", NatureArt.lilyPad(), 132, 168)).flat();
+            m.add(new Prop("lily", NatureArt.lilyPad(), 214, 186)).flat();
+        }
         m.add(new Prop("reeds", NatureArt.reeds(season), 96, 150)).solidRel(0, 10, 12, 6);
         m.add(new Prop("reeds", NatureArt.reeds(season), 262, 176)).solidRel(0, 10, 12, 6);
         m.add(new Prop("rock", NatureArt.rock(1), 250, 140)).solidRel(1, 4, 12, 5);
-        m.add(new Prop("pond", new Px[]{new Px(1, 1)}, 150, 150)).interact("pond", "Lihat kolam").reachRel(-60, -40, 188, 132);
+        m.add(new Prop("pond", new Px[]{new Px(1, 1)}, 150, 150)).interact("pond",
+                season == Season.WINTER ? "Lihat danau beku" : "Lihat kolam").reachRel(-60, -40, 188, 132);
         // gazebo & area santai
         Prop gz = m.add(new Prop("gazebo", TownArt.gazebo(season), 368, 104));
         gz.solidRel(4, 12, 56, 46);
@@ -260,8 +264,10 @@ public final class MapFactory {
         m.spawnDir = D;
         m.npcs.add(new NpcSpot("anto", 236, 92, D, 22, null));
         m.npcs.add(new NpcSpot("wulan", 318, 78, D, 14, null));
-        m.npcs.add(new NpcSpot("duck1", 150, 160, D, 0, null));
-        m.npcs.add(new NpcSpot("duck2", 200, 176, D, 0, null));
+        if (season != Season.WINTER) {
+            m.npcs.add(new NpcSpot("duck1", 150, 160, D, 0, null));
+            m.npcs.add(new NpcSpot("duck2", 200, 176, D, 0, null));
+        }
         return m;
     }
 

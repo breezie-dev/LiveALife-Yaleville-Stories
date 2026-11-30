@@ -207,7 +207,7 @@ public final class JournalPanel {
         cy += 11;
         List<String> rw = new ArrayList<>();
         rw.add(q.xpReward() + " XP" + (q.getBonus().coins() > 0 ? ", " + q.getBonus().coins() + " koin" : " + koin") + " + bonus streak");
-        rw.addAll(q.getBonus().describe());
+        rw.addAll(game.describeReward(q.getBonus()));
         for (String r : rw) {
             if (r.contains(" XP") && rw.indexOf(r) > 0) continue;
             Gfx.icon(g, rw.indexOf(r) == 0 ? "xp" : "gift", dx + 4, cy - 2);

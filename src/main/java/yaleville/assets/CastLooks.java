@@ -66,6 +66,7 @@ public final class CastLooks {
             "outfit_festival", new OutfitStyle("FESTIVAL", c("#438d87"), c("#e7c36a"), c("#344353"), "PANTS"),
             // pakaian dari aset pemain, warna diambil langsung dari gambar referensi
             "outfit_gaun", new OutfitStyle("GAUN", WardrobeArt.LIME, WardrobeArt.PINK, WardrobeArt.LIME, "DRESS"),
+            "outfit_kemeja_hati", new OutfitStyle("HEART_SHIRT", WardrobeArt.LIME, WardrobeArt.PINK, c("#4b3d36"), "PANTS"),
             "outfit_kaos", new OutfitStyle("KAOS", WardrobeArt.GREEN, WardrobeArt.BRICK, c("#3e4163"), "PANTS"),
             "outfit_jersey", new OutfitStyle("JERSEY", WardrobeArt.ORANGE, WardrobeArt.YELLOW, WardrobeArt.ORANGE, "SHORTS"),
             "outfit_tanktop", new OutfitStyle("TANKTOP", WardrobeArt.PINK, WardrobeArt.YELLOW, c("#4b5a7a"), "PANTS"));

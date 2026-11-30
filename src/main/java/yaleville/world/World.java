@@ -88,6 +88,29 @@ public final class World {
         return null;
     }
 
+    /** Memerintahkan NPC berjalan ke titik dunia dengan jalur navigasi peta aktif. */
+    public boolean walkNpcTo(String id, double x, double y) {
+        Npc npc = npc(id);
+        if (npc == null || map == null || map.blockedAt(x, y)) return false;
+        List<double[]> route = map.findPath(npc.x, npc.y, x, y);
+        if (route == null) return false;
+
+        npc.path.clear();
+        npc.talking = false;
+        npc.moving = false;
+        if (route.isEmpty()) {
+            npc.x = x;
+            npc.y = y;
+            return true;
+        }
+        npc.path.addAll(route);
+        double[] last = route.get(route.size() - 1);
+        if (Math.hypot(last[0] - x, last[1] - y) < 6.0) {
+            npc.path.addLast(new double[]{x, y});
+        }
+        return true;
+    }
+
     public static boolean isAnimal(String id) { return id.equals("cat") || id.startsWith("duck"); }
 
     // ------------------------------------------------------------------ pembaruan

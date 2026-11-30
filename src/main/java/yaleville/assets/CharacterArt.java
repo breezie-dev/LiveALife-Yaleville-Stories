@@ -486,6 +486,22 @@ public final class CharacterArt {
                     up.set(9, 15, acc); 
                 }
             }
+            case "HEART_SHIRT" -> {
+                // Kemeja hijau limau dengan kerah, deret kancing merah muda, dan emblem hati kecil.
+                if (!side && !back) {
+                    up.set(7, 15, acc); up.set(8, 15, acc);
+                    up.vline(8, 16, 19, acc);
+                    up.set(10, 17, Px.darker(top, 0.18));
+                    up.set(11, 17, acc);
+                    up.set(10, 18, acc);
+                } else if (side) {
+                    up.vline(9, 15, 19, acc);
+                    up.set(10, 17, Px.darker(top, 0.18));
+                } else {
+                    up.set(7, 15, acc); up.set(8, 15, acc);
+                    up.set(7, 18, acc);
+                }
+            }
             case "FESTIVAL" -> {
                 // Kemeja kasual panitia: lis kancing sederhana dan emblem kecil
                 if (!side && !back) {

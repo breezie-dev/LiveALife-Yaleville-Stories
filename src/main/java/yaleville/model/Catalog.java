@@ -64,6 +64,7 @@ public final class Catalog {
         add("outfit_jersey", Category.OUTFIT, "Jersey Basket Oranye", "Jersey tanpa lengan bergambar bola basket. Paling cocok dipadu celana pendek.", 0, "Quest Healthy Lifestyle");
         add("outfit_tanktop", Category.OUTFIT, "Tank Top Merah Muda", "Tank top adem dengan tali kuning, nyaman untuk jalan pagi.", 0, "Quest Jalan Sehat di Taman");
         add("outfit_gaun", Category.OUTFIT, "Gaun Hati Limau", "Gaun hijau limau berlengan balon merah muda dengan bordir hati, dijahit Bu Rahma.", 0, "Quest Bantu Bu Rahma");
+        add("outfit_kemeja_hati", Category.OUTFIT, "Kemeja Hati Limau", "Kemeja kasual hijau limau dengan kerah dan kancing merah muda serta emblem hati kecil, dijahit Bu Rahma.", 0, "Quest Bantu Bu Rahma");
         add("outfit_festival", Category.OUTFIT, "Kemeja Panitia Festival", "Kemeja kasual teal dengan lis kancing warna madu, emblem kecil, dan celana gelap. Sederhana serta nyaman untuk kegiatan sehari-hari.", 0, "Quest Kenalan di Balai Desa");
         add("pants_jeans", Category.PANTS, "Celana Jeans", "Jeans biru potongan lurus untuk dipakai sehari-hari.", 60, "Butik Swalayan");
         add("pants_kain", Category.PANTS, "Celana Kain Krem", "Celana kain ringan yang rapi untuk acara desa.", 50, "Butik Swalayan");

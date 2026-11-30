@@ -162,6 +162,12 @@ final class SelfTest {
             }, 0.15);
         }
         step("Tutup papan", () -> c.debugChoose("Tutup"), 0.4);
+        step("Buka ulang papan quest untuk uji tombol angka 9", () -> c.debugInteract("board"), 0.3);
+        step("Tutup papan dengan tombol angka 9", () -> {
+            check(c.dialog().isVisible(), "papan quest harus terbuka");
+            c.keyPressed(KeyCode.DIGIT9);
+            check(!c.dialog().isVisible(), "angka 9 harus memilih opsi Tutup papan");
+        }, 0.4);
 
         // warga sekitar
         step("Bantu Pak Tono", () -> {

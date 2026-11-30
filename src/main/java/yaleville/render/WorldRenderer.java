@@ -7,6 +7,7 @@ import javafx.scene.canvas.GraphicsContext;
 import yaleville.assets.Assets;
 import yaleville.assets.CharacterArt;
 import yaleville.assets.Px;
+import yaleville.assets.Season;
 import yaleville.assets.TownArt;
 import yaleville.ui.Gfx;
 import yaleville.world.Actor;
@@ -94,7 +95,7 @@ public final class WorldRenderer {
      * Menggambar dunia ke kanvas berukuran (cw x ch) dengan skala dunia s.
      * blend: 0...1 perpaduan cahaya dari fase slotA ke slotB
      */
-    public void draw(GraphicsContext g, World w, double cw, double ch, int s, int slotA, int slotB, double blend, double t) {
+    public void draw(GraphicsContext g, World w, double cw, double ch, int s, int season, int slotA, int slotB, double blend, double t) {
         WorldMap m = w.map;
         interior = m.interior;
         w.viewW = cw / s;
@@ -108,7 +109,7 @@ public final class WorldRenderer {
         for (Prop p : m.props) 
             if (p.flat) 
                 g.drawImage(Assets.img(p.frame(t)), p.x, p.y);
-        drawWater(g, m, t);
+        drawWater(g, m, t, season);
         // bayangan karakter
         drawShadow(g, w.player);
         for (Npc n : w.npcs) 
@@ -179,7 +180,9 @@ public final class WorldRenderer {
         g.drawImage(Assets.frame(a.look, a.dir, a.frame()), Math.round(a.x) - 8, Math.round(a.y + a.drawDy) - 23 - hop);
     }
 
-    private void drawWater(GraphicsContext g, WorldMap m, double t) {
+    private void drawWater(GraphicsContext g, WorldMap m, double t, int season) {
+        // Kolam taman berubah menjadi es pada musim dingin: hentikan animasi kilau air.
+        if ("park".equals(m.id) && season == Season.WINTER) return;
         for (int[] r : m.water) {
             int n = r[2] * r[3] / 140;
             for (int i = 0; i < n; i++) {

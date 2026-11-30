@@ -31,6 +31,15 @@ public class Collection {
 
     public boolean has(String id) { return unlocked.contains(id); }
 
+    /** Replace a previously unlocked cosmetic while preserving its equipped slot. */
+    public boolean replaceUnlock(String oldId, String newId) {
+        if (!unlocked.contains(oldId) || Catalog.get(newId) == null) return false;
+        unlocked.remove(oldId);
+        unlocked.add(newId);
+        equipped.replaceAll((slot, equippedId) -> oldId.equals(equippedId) ? newId : equippedId);
+        return true;
+    }
+
     public Set<String> unlocked() { return unlocked; }
 
     public List<String> unlockedIn(Catalog.Category c) {

@@ -562,7 +562,14 @@ public final class GameController implements UiActions, TitleScreen.Actions {
         switch (id) {
             case "sari" -> cs.add(new Choice("Belanja di swalayan", "coin", 
             () -> openShop(ShopPanel.Mode.FOOD)));
-            case "dina" -> cs.add(new Choice("Sudut riset", "knowledge", this::research));
+            case "dina" -> {
+                cs.add(new Choice("Cara mendapatkan KP", "knowledge", () -> say(id,
+                        "Setiap kali kamu membaca satu pengetahuan dari rak buku besar di perpustakaan, kamu mendapatkan +1 KP. "
+                                + "Beberapa hadiah quest juga bisa memberikan KP tambahan. Kumpulkan KP, lalu datang ke Sudut Riset untuk menukarnya dengan keahlian permanen. "
+                                + "KP-mu sekarang: " + game.getPlayer().getKnowledge() + ".",
+                        () -> npcMenu(id, "Semoga membantu! Mau membahas hal lain?"))));
+                cs.add(new Choice("Sudut riset", "knowledge", this::research));
+            }
             case "rahma" -> cs.add(new Choice("Minum teh bersama", "heart", this::tea));
             case "lurah" -> cs.add(new Choice("Tentang Papan Quest", "quest", 
             () -> say(id, "Papan kayu di dekat air mancur berisi tantangan harian, mingguan, dan epik. Ambil yang kamu suka!", 
@@ -623,8 +630,10 @@ public final class GameController implements UiActions, TitleScreen.Actions {
                 if (x.startsWith("Achievement: ")) achievementToast(x.substring(13));
                 else questToast(x);
             }
-            say(id, Story.favorThanks(id), this::endTalk);
-            saveNow();
+            say(id, Story.favorThanks(id), () -> {
+                if (p.getEnergy() <= 0) finishEnergyAction(new ArrayList<>());
+                else { saveNow(); endTalk(); }
+            });
         });
     }
 
@@ -632,7 +641,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
         String summary = "Quest: " + q.getTitle() + "  [" 
         + q.getTier().getLabel() + "]\nTujuan: " + q.objective()
                 + "\nHadiah: " + q.xpReward() + " XP + bonus streak" 
-                + (q.getBonus().hasExtras() ? " + " + String.join(", ", q.getBonus().describe()) : "");
+                + (q.getBonus().hasExtras() ? " + " + String.join(", ", game.describeReward(q.getBonus())) : "");
         play(List.of(new Story.Line(npc, q.getDescription(), Face.NEUTRAL)), () ->
                 ask(npc, summary, Face.SMILE, "QUEST BARU", List.of(
                         new Choice("Terima quest", "check", () -> acceptQuest(q, npc)),
@@ -783,10 +792,18 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             world.frozen = true;
             String[] ids = {"bayu", "sari", "dina", "rahma", "anto", "lurah"};
             double[][] pos = {{284, 226}, {300, 236}, {340, 236}, {356, 226}, {268, 240}, {320, 214}};
-            world.npcs.removeIf(n -> n.id.equals("lurah"));
+            // Ganti warga utama dengan versi adegan, tanpa menggandakan NPC yang sudah ada di alun-alun.
+            Set<String> ceremonyIds = Set.of(ids);
+            world.npcs.removeIf(n -> ceremonyIds.contains(n.id));
+            NpcSpot lurahHome = world.map.npcs.stream()
+                    .filter(spot -> "lurah".equals(spot.id())).findFirst()
+                    .orElse(new NpcSpot("lurah", 320, 150, D, 0, null));
             for (int i = 0; i < ids.length; i++) {
-                Npc n = new Npc(new NpcSpot(ids[i], pos[i][0], pos[i][1], 
-                    D, 0, null), CastLooks.of(ids[i]));
+                NpcSpot sceneSpot = "lurah".equals(ids[i])
+                        ? lurahHome : new NpcSpot(ids[i], pos[i][0], pos[i][1], D, 0, null);
+                Npc n = new Npc(sceneSpot, CastLooks.of(ids[i]));
+                n.x = pos[i][0];
+                n.y = pos[i][1];
                 n.face(320, 238);
                 n.talking = true;
                 world.npcs.add(n);
@@ -804,10 +821,105 @@ public final class GameController implements UiActions, TitleScreen.Actions {
                 saveNow();
                 later(6.5, () -> {
                     endTalk();
-                    world.enter(map("square"), 320, 238, D);
+                    // Semua ending memakai adegan kumpul warga yang sama. Setelah perayaan,
+                    // seluruh NPC kembali ke rutinitas dengan berjalan, bukan di-reset/di-teleport.
+                    sendGatheredResidentsHome();
                 });
             }));
         });
+    }
+
+    // Setelah semua adegan kumpul warga, NPC berpamitan dan berjalan kembali ke tempat masing-masing.
+    // Warga yang bekerja di lokasi lain berjalan sampai pintu bangunannya; Pak Lurah kembali ke alun-alun.
+    private void sendGatheredResidentsHome() {
+        if (world == null || world.map == null) return;
+        WorldMap square = world.map;
+        Set<String> pending = new java.util.LinkedHashSet<>();
+
+        for (String id : new String[]{"bayu", "sari", "dina", "rahma", "anto", "lurah"}) {
+            Npc npc = world.npc(id);
+            if (npc == null) continue;
+
+            double targetX;
+            double targetY;
+            if ("lurah".equals(id)) {
+                NpcSpot home = square.npcs.stream()
+                        .filter(spot -> "lurah".equals(spot.id())).findFirst()
+                        .orElse(new NpcSpot("lurah", 320, 150, D, 0, null));
+                targetX = home.x();
+                targetY = home.y();
+            } else {
+                Cast.Npc resident = Cast.get(id);
+                Exit door = resident == null ? null : square.exits.stream()
+                        .filter(exit -> resident.location().equals(exit.target())).findFirst().orElse(null);
+                if (door == null) continue;
+                targetX = door.x() + door.w() / 2.0;
+                targetY = door.y() + door.h() / 2.0;
+            }
+
+            if (world.walkNpcTo(id, targetX, targetY)) pending.add(id);
+        }
+
+        // NPC bergerak, tetapi pemain tetap terkunci agar adegan pamit tidak terganggu input.
+        world.player.path.clear();
+        world.inX = world.inY = 0;
+        world.frozen = false;
+        busy = true;
+        if (pending.isEmpty()) {
+            busy = false;
+            saveNow();
+        } else {
+            checkGatheredResidentsHome(pending, 0);
+        }
+    }
+
+    private void checkGatheredResidentsHome(Set<String> pending, int elapsedTicks) {
+        if (world == null) {
+            busy = false;
+            return;
+        }
+        List<String> arrived = new ArrayList<>();
+        for (String id : new ArrayList<>(pending)) {
+            Npc npc = world.npc(id);
+            if (npc == null) {
+                arrived.add(id);
+                continue;
+            }
+            if (npc.path.isEmpty() && !npc.moving) {
+                if ("lurah".equals(id)) {
+                    NpcSpot home = world.map.npcs.stream()
+                            .filter(spot -> "lurah".equals(spot.id())).findFirst()
+                            .orElse(new NpcSpot("lurah", 320, 150, D, 0, null));
+                    npc.x = home.x();
+                    npc.y = home.y();
+                    npc.dir = home.facing();
+                    npc.pose = home.activity();
+                    npc.talking = false;
+                } else {
+                    // Warga menghilang hanya setelah mencapai ambang pintu tujuan.
+                    world.npcs.remove(npc);
+                }
+                arrived.add(id);
+            }
+        }
+        pending.removeAll(arrived);
+
+        if (pending.isEmpty() || elapsedTicks >= 180) {
+            // Jangan teleport NPC yang belum sampai jika ada jalur yang terhambat; biarkan mereka tampak di dunia.
+            for (String id : pending) {
+                Npc npc = world.npc(id);
+                if (npc != null) {
+                    npc.talking = false;
+                    npc.path.clear();
+                    npc.moving = false;
+                }
+            }
+            busy = false;
+            world.frozen = false;
+            saveNow();
+            return;
+        }
+        later(0.1, () -> checkGatheredResidentsHome(pending, elapsedTicks + 1));
     }
 
     // papan quest
@@ -833,7 +945,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
     private void boardDetail(Quest q) {
         String text = q.getTitle() + "  [" + q.getTier().getLabel() + "]\n" + q.getDescription() + "\nTujuan: " + q.objective()
                 + "\nHadiah: " + q.xpReward() + " XP" + (q.getBonus().coins() > 0 ? ", " + q.getBonus().coins() + " koin" : "")
-                + (q.getBonus().hasExtras() ? ", " + String.join(", ", q.getBonus().describe()) : "");
+                + (q.getBonus().hasExtras() ? ", " + String.join(", ", game.describeReward(q.getBonus())) : "");
         List<Choice> cs = new ArrayList<>();
         switch (q.getState()) {
             case AVAILABLE -> cs.add(new Choice("Ambil quest", "check", () -> {
@@ -894,8 +1006,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             for (int i = 1; i < m.size(); i++) questToast(m.get(i));
             for (String a : game.refreshAchievements()) achievementToast(a);
             advanceTime(lines);
-            saveNow();
-            play(lines, null);
+            finishEnergyAction(lines);
         });
     }
 
@@ -934,16 +1045,32 @@ public final class GameController implements UiActions, TitleScreen.Actions {
     private Prop activityProp;
 
     private void advanceTime(List<Story.Line> lines) {
-    int prevSlot = game.getSlot();
-    // Panggil method maju waktu di Game.java
-    int nextSlot = game.getSlot();
-    if (nextSlot != prevSlot) {
-        phaseFrom = prevSlot;
-        phaseTo = nextSlot;
-        phaseBlend = 0;
-        Sfx.setNight(nextSlot >= 3);
+        int prevSlot = game.getSlot();
+        if (!game.advanceTime()) return;
+        int nextSlot = game.getSlot();
+        if (nextSlot != prevSlot) {
+            phaseFrom = prevSlot;
+            phaseTo = nextSlot;
+            phaseBlend = 0;
+            Sfx.setNight(nextSlot >= 3);
+        }
     }
-}
+
+    // Simpan aksi dan tangani energi nol sebagai pingsan, lalu bangunkan pemain di rumah.
+    private void finishEnergyAction(List<Story.Line> lines) {
+        if (game.getPlayer().getEnergy() <= 0) {
+            for (String message : game.faint()) {
+                if (message.startsWith("Achievement: ")) achievementToast(message.substring(13));
+                else lines.add(new Story.Line(Cast.NARRATOR, message));
+            }
+            if (world != null) world.frozen = true;
+            saveNow();
+            play(lines, () -> goTo("home", 160, 120, D));
+        } else {
+            saveNow();
+            play(lines, null);
+        }
+    }
 
     private void activityWalk() {
         Player pl = game.getPlayer();
@@ -979,8 +1106,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             for (int i = 1; i < m.size(); i++) questToast(m.get(i));
             for (String a : game.refreshAchievements()) achievementToast(a);
             advanceTime(lines);
-            saveNow();
-            play(lines, null);
+            finishEnergyAction(lines);
         });
     }
 
@@ -1005,8 +1131,8 @@ public final class GameController implements UiActions, TitleScreen.Actions {
                 if (m.get(i).startsWith("Achievement")) achievementToast(m.get(i).substring(13));
                 else questToast(m.get(i));
             }
-            saveNow();
-            play(List.of(new Story.Line(Cast.NARRATOR, "Kamu membuka sebuah buku…\n" + Story.fact(n))), null);
+            finishEnergyAction(new ArrayList<>(List.of(
+                    new Story.Line(Cast.NARRATOR, "Kamu membuka sebuah buku…\n" + Story.fact(n)))));
         });
     }
 
@@ -1378,6 +1504,10 @@ public final class GameController implements UiActions, TitleScreen.Actions {
                 case DIGIT6, NUMPAD6 -> dialog.choose(5);
                 case DIGIT7, NUMPAD7 -> dialog.choose(6);
                 case DIGIT8, NUMPAD8 -> dialog.choose(7);
+                case DIGIT9, NUMPAD9 -> {
+                    if (Cast.BOARD.equals(dialog.speaker())) endTalk();
+                    else dialog.choose(8);
+                }
                 default -> { }
             }
             return;
@@ -1532,6 +1662,19 @@ public final class GameController implements UiActions, TitleScreen.Actions {
             phaseBlend = 0;
             Sfx.setNight(game.getSlot() >= 3);
         }
+        // Peta dibangun ulang saat musim berganti, termasuk kolam yang membeku dan bebek yang pergi.
+        if (game.getSeason() != mapsSeason) {
+            String currentMap = world.map.id;
+            double px = world.player.x, py = world.player.y;
+            int facing = world.player.dir;
+            world.enter(map(currentMap), px, py, facing);
+            renderer.particles.clear();
+        }
+        if (game.getPlayer().getEnergy() <= 0 && !isBusy() && !dialog.isVisible()
+                && !anyPanel() && !world.frozen) {
+            finishEnergyAction(new ArrayList<>());
+            return;
+        }
         world.inX = ix;
         world.inY = iy;
         world.running = held.contains(KeyCode.SHIFT);
@@ -1620,9 +1763,9 @@ public final class GameController implements UiActions, TitleScreen.Actions {
         ui.begin();
         int slotA = phaseFrom, slotB = phaseTo;
         if (screen == Screen.PLAY && world != null) {
-            renderer.draw(g, world, canvasW, canvasH, scale, slotA, slotB, phaseBlend, t);
+            renderer.draw(g, world, canvasW, canvasH, scale, game.getSeason(), slotA, slotB, phaseBlend, t);
         } else if (titleWorld != null && screen != Screen.LOADING) {
-            renderer.draw(g, titleWorld, canvasW, canvasH, scale, slotA, slotB, phaseBlend, t);
+            renderer.draw(g, titleWorld, canvasW, canvasH, scale, 0, slotA, slotB, phaseBlend, t);
         }
         g.save();
         g.scale(uiScale, uiScale);

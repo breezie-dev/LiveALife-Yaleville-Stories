@@ -395,8 +395,13 @@ public final class Story {
             case "fountain": return "Air mancur Yaleville. Konon, koin yang dilempar ke sini membawa keberuntungan kecil.";
             case "well": return "Sumur tua desa. Airnya dingin dan jernih. Di bibir sumur terukir \"1952\".";
             case "mailbox": return "Kotak surat desa. Ada brosur: \"Festival musim " + yaleville.model.Game.SEASONS[season] + " di Taman Yaleville!\"";
-            case "sign_park": return "Papan petunjuk: \"Taman Yaleville  ↓   Jalur jalan sehat, kolam bebek, dan festival.\"";
-            case "pond": return slot == 3 ? "Bulan terpantul di permukaan kolam. Bebek-bebek tidur berdempetan." : "Bebek-bebek berenang santai di antara daun teratai.";
+            case "sign_park": return season == 3
+                    ? "Papan petunjuk: \"Taman Yaleville  ↓   Jalur jalan sehat, danau beku, serta festival.\""
+                    : "Papan petunjuk: \"Taman Yaleville  ↓   Jalur jalan sehat, kolam bebek, dan festival.\"";
+            case "pond": return season == 3
+                    ? "Permukaan danau membeku dan tertutup lapisan es tipis. Bebek-bebek berlindung di tempat yang lebih hangat."
+                    : slot == 3 ? "Bulan terpantul di permukaan kolam. Bebek-bebek tidur berdempetan."
+                    : "Bebek-bebek berenang santai di antara daun teratai.";
             case "gazebo": return "Gazebo kayu tempat warga berteduh. Ada ukiran nama-nama pasangan di tiangnya.";
             case "shelf_home": return "Rak bukumu. Isinya buku harian, peta Yaleville, dan beberapa novel petualangan.";
             case "aquarium": return "Dua ikan mas berenang berputar-putar. Kamu menamai mereka Koi dan Kecil.";

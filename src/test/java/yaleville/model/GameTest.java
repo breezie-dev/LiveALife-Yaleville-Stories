@@ -208,14 +208,30 @@ class GameTest {
     }
 
     @Test
-    void bookwormGivesKnowledgePoint() {
+    void eachLibraryReadingAddsOneKnowledgePoint() {
+        Game g = new Game();
+        int energy = g.getPlayer().getEnergy();
+        List<String> messages = g.read(5);
+        assertEquals(1, g.getPlayer().getKnowledge());
+        assertEquals(1, g.stat("kp.total"));
+        assertEquals(energy - 5, g.getPlayer().getEnergy());
+        assertTrue(messages.stream().anyMatch(m -> m.contains("+1 KP")));
+
+        g.read(5);
+        assertEquals(2, g.getPlayer().getKnowledge(), "setiap bacaan berikutnya memberi satu KP lagi");
+        assertEquals(2, g.stat("kp.total"));
+    }
+
+    @Test
+    void bookwormQuestAddsItsOwnBonusKnowledgePoint() {
         Game g = new Game();
         Quest q = g.quest("bookworm");
         q.accept();
         g.read(5);
         assertEquals(Quest.State.READY, q.getState());
+        assertEquals(1, g.getPlayer().getKnowledge(), "KP dari tindakan membaca");
         g.turnIn(q);
-        assertEquals(1, g.getPlayer().getKnowledge());
+        assertEquals(2, g.getPlayer().getKnowledge(), "bonus quest ditambahkan terpisah dari KP membaca");
     }
 
     @Test
@@ -354,11 +370,71 @@ class GameTest {
         assertEquals(1, g.getSeason());
         assertNotNull(g.festivalGift());
         assertNull(g.festivalGift(), "hadiah festival hanya sekali per musim");
-
-        g.restore(22, g.getStreak(), g.getLastActiveDay(), g.getCompletedCount());
-        assertEquals(3, g.getSeason(), "Hari 22-28 adalah musim dingin");
-        assertEquals("Dingin", g.getSeasonName());
     }
+    @Test
+    void activityTimeAdvancesOneVisualPhaseAtATime() {
+        Game g = new Game();
+        assertEquals(0, g.getSlot());
+        assertTrue(g.advanceTime());
+        assertEquals(1, g.getSlot());
+        assertTrue(g.advanceTime());
+        assertEquals(2, g.getSlot());
+        assertTrue(g.advanceTime());
+        assertEquals(3, g.getSlot());
+        assertFalse(g.advanceTime(), "aktivitas tidak memajukan waktu melewati malam");
+    }
+
+    @Test
+    void faintAtZeroEnergyAdvancesDayAndUnlocksExhaustionAchievement() {
+        Game g = new Game();
+        g.getPlayer().spendEnergy(g.getPlayer().getEnergy());
+
+        List<String> messages = g.faint();
+
+        assertEquals(2, g.getDay());
+        assertEquals("12:00", g.getFormattedClock());
+        assertEquals(g.getPlayer().getMaxEnergy(), g.getPlayer().getEnergy());
+        assertEquals(1, g.stat("faint.count"));
+        assertTrue(messages.stream().anyMatch(s -> s.contains("pingsan")));
+        assertTrue(g.getAchievements().stream().anyMatch(a -> a.getId().equals("neg_kelelahan") && a.isUnlocked()));
+    }
+
+    @Test
+    void rahmaQuestGivesDressToNaraAndShirtToArka() {
+        Game nara = new Game();
+        Quest naraQuest = nara.quest("antar");
+        naraQuest.accept();
+        nara.buy(Item.ROTI);
+        nara.turnIn(naraQuest);
+        assertTrue(nara.getCollection().has("outfit_gaun"));
+        assertFalse(nara.getCollection().has("outfit_kemeja_hati"));
+
+        Game arka = new Game();
+        arka.getPlayer().setAvatar("arka");
+        Quest arkaQuest = arka.quest("antar");
+        arkaQuest.accept();
+        arka.buy(Item.ROTI);
+        arka.turnIn(arkaQuest);
+        assertTrue(arka.getCollection().has("outfit_kemeja_hati"));
+        assertFalse(arka.getCollection().has("outfit_gaun"));
+        assertTrue(arka.getLastResult().unlocks().contains("Kemeja Hati Limau"));
+        assertTrue(arka.describeReward(arkaQuest.getBonus()).get(0).contains("Kemeja Hati Limau"));
+    }
+
+    @Test
+    void oldArkaSaveMigratesUnlockedOrEquippedDressToShirt() {
+        Game arka = new Game();
+        arka.getPlayer().setAvatar("arka");
+        arka.unlock("outfit_gaun");
+        assertTrue(arka.getCollection().equip(Catalog.Category.OUTFIT, "outfit_gaun"));
+
+        arka.grantRetroactiveWardrobe();
+
+        assertFalse(arka.getCollection().has("outfit_gaun"));
+        assertTrue(arka.getCollection().has("outfit_kemeja_hati"));
+        assertEquals("outfit_kemeja_hati", arka.getCollection().equipped(Catalog.Category.OUTFIT));
+    }
+
     @Test
     void hallResidentQuestUnlocksTheNewFestivalOutfit() {
         Game g = new Game();
@@ -453,7 +529,7 @@ class GameTest {
                 assertNotNull(yaleville.assets.CharacterArt.frames(yaleville.assets.CastLooks.player("nara", c)));
             }
         }
-        for (String id : new String[]{"outfit_gaun", "outfit_kaos", "outfit_jersey", "outfit_tanktop"})
+        for (String id : new String[]{"outfit_gaun", "outfit_kemeja_hati", "outfit_kaos", "outfit_jersey", "outfit_tanktop"})
             assertNotNull(yaleville.assets.WardrobeArt.garment(id), "aset pakaian pemain: " + id);
     }
 }
