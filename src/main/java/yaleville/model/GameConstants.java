@@ -8,6 +8,7 @@ public final class GameConstants {
     public static final double REAL_SECONDS_PER_GAME_MINUTE = 5.0;
     public static final int MINUTES_PER_HOUR = 60;
     public static final int MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR; // 1440
+    public static final int MINUTES_PER_HALF_HOUR = MINUTES_PER_HOUR / 2;
     public static final int START_TIME_MINUTES = 7 * MINUTES_PER_HOUR; // 07:00
     public static final int FAINT_WAKE_TIME_MINUTES = 12 * MINUTES_PER_HOUR; // 12:00
     public static final int QUEST_TIME_BONUS_MINUTES = 60; // +1 jam saat quest selesai
