@@ -1,6 +1,12 @@
-# 🌿 Live a Life: Yaleville Stories
+<h1>🌿 Live a Life: Yaleville Stories</h1>
+  <p><strong>A little life, a thousand stories in Yaleville.</strong></p>
 
-### ✨ Selamat datang di Yaleville!
+  <p>
+    Sebuah game simulasi kehidupan bergaya <em>pixel-art</em> tentang menjelajahi desa,
+    bertemu orang-orang baru, menjalani keseharian, dan menciptakan ceritamu sendiri.
+  </p>
+  
+## ✨ Selamat datang di Yaleville!
 Yaleville adalah desa kecil yang menyimpan banyak cerita. Kamu bebas menentukan bagaimana menghabiskan hari: berjalan-jalan, mengunjungi tempat favorit, mengobrol dengan warga, membantu mereka menyelesaikan sesuatu, atau sekadar menikmati suasana desa.
 
 Tidak harus terburu-buru. Jalani hari demi hari dan temukan pengalamanmu sendiri di Yaleville.
@@ -83,9 +89,12 @@ Mode ini menggunakan pemrosesan grafis melalui CPU sehingga tidak bergantung pad
 
 <sub>Made with care for everyone who wants to enjoy a little life in Yaleville.</sub>
 
-Download Game
-·
-Lihat Source Code
-·
-Laporkan Masalah
+<br>
+
+  [Download Game](https://github.com/breezie-dev/LiveALife-Yaleville-Stories/releases/tag/v3.1.0)
+  ·
+  [Lihat Source Code](https://github.com/breezie-dev/LiveALife-Yaleville-Stories)
+  ·
+  [Laporkan Masalah](https://github.com/breezie-dev/LiveALife-Yaleville-Stories/issues)
+
 </div>
