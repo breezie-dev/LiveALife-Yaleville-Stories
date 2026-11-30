@@ -1,17 +1,20 @@
-# Live a Life: Yaleville Stories
+# 🌿 Live a Life: Yaleville Stories
 
-Selamat datang di **Yaleville!** Live a Life: Yaleville Stories adalah game simulasi kehidupan bergaya pixel-art. Jelajahi desa, kenali warganya, jalani keseharian, dan bangun ceritamu sendiri melalui berbagai aktivitas dan quest.
+### ✨ Selamat datang di Yaleville!
+Yaleville adalah desa kecil yang menyimpan banyak cerita. Kamu bebas menentukan bagaimana menghabiskan hari: berjalan-jalan, mengunjungi tempat favorit, mengobrol dengan warga, membantu mereka menyelesaikan sesuatu, atau sekadar menikmati suasana desa.
 
-### Tentang Game
-Di Yaleville, kamu bebas menjelajahi berbagai tempat dan menentukan kegiatan yang ingin dilakukan. Temui penduduk desa, berbincang dengan mereka, bantu menyelesaikan keperluan warga, dan temukan cerita yang terbuka seiring perjalananmu.
-Beberapa hal yang bisa kamu lakukan di dalam game:
-- **Menjelajahi Yaleville** — kunjungi alun-alun, taman, balai desa, rumah, pusat kebugaran, toko, butik, dan perpustakaan.
-- **Berkenalan dengan warga** — ajak penduduk desa berbincang, bangun hubungan, dan ikuti cerita mereka.
-- **Mengerjakan quest** — terima tugas dari warga atau papan quest, selesaikan tujuan, lalu dapatkan koin dan hadiah.
-- **Menjalani aktivitas harian** — atur kegiatan dan energi karakter sepanjang hari.
-- **Berbelanja dan mengoleksi barang** — temukan pakaian, furnitur, serta berbagai item yang bisa diperoleh selama bermain.
-- **Membuka jurnal permainan** — pantau quest, prestasi, koleksi, profil, dan peta melalui menu yang tersedia.
-- **Menikmati perubahan suasana desa** — waktu dan musim memengaruhi tampilan dunia Yaleville.
+Tidak harus terburu-buru. Jalani hari demi hari dan temukan pengalamanmu sendiri di Yaleville.
+
+### 🍃 Tentang Game
+| 🌼 Aktivitas | 🧺 Cerita di Yaleville |
+|---|---|
+| **Jelajahi desa** | Kunjungi alun-alun, taman, balai desa, rumah warga, pusat kebugaran, warung, butik, dan perpustakaan. |
+| **Kenali penduduk** | Temui warga, ajak mereka berbincang, bangun hubungan, dan ikuti cerita mereka. |
+| **Selesaikan quest** | Terima tugas dari warga atau papan quest, selesaikan tujuan, lalu kumpulkan koin dan hadiah. |
+| **Jalani keseharian** | Atur kegiatan dan energi karakter sepanjang hari. |
+| **Kumpulkan barang** | Berbelanja pakaian, furnitur, dan berbagai item selama petualanganmu. |
+| **Buka jurnal** | Pantau quest, prestasi, koleksi, profil, dan peta melalui menu permainan. |
+| **Nikmati perubahan suasana** | Saksikan waktu dan musim menghadirkan suasana berbeda di Yaleville. |
 
 ## Teknologi
 
@@ -31,7 +34,7 @@ mvn javafx:run
 
 Di Windows, tersedia juga `run-dev.bat`. Di Linux/macOS, gunakan `./run-dev.sh`.
 
-## Cara Memasang dan Menjalankan Game
+## 💻 Cara Memasang dan Menjalankan Game
 ### Windows — versi siap dimainkan
 Untuk bermain, unduh paket game Windows dari bagian Releases pada halaman GitHub proyek ini. Pilih file `LiveALifeYalevilleStories_Windows_Final.zip` atau installer `LiveALifeYalevilleStories_Setup.exe` apabila tersedia.
 
@@ -61,11 +64,28 @@ Jika Windows menampilkan peringatan SmartScreen, pastikan file berasal dari hala
 - `scripts/` — skrip build
 - `pom.xml` — konfigurasi Maven dan dependensi
 
-## Penyimpanan dan Bantuan
+## 💾 Penyimpanan dan Bantuan
 Progres permainan tersimpan secara otomatis. File penyimpanan Windows berada di:
 ```bash
 %APPDATA%\LiveALifeYalevilleStories\save.properties
 ```
 Untuk mencadangkan progres, salin folder `LiveALifeYalevilleStories` dari lokasi tersebut ke tempat penyimpanan lain. Menghapus folder aplikasi tidak otomatis menghapus file simpanan.
 
-Jika tampilan game terlihat aneh atau layar menjadi hitam, tutup game lalu jalankan **Mode Aman (grafis software).bat** dari folder game. Mode ini menggunakan pemrosesan grafis melalui CPU.
+### 🛠️ Mengatasi masalah tampilan
+Apabila layar terlihat aneh, berkedip, atau menjadi hitam:
+1. Tutup game.
+2. Buka folder hasil ekstraksi.
+3. Jalankan `Mode Aman (grafis software).bat`.
+Mode ini menggunakan pemrosesan grafis melalui CPU sehingga tidak bergantung pada driver kartu grafis.
+
+### Terima kasih sudah berkunjung ke Yaleville! 🌷
+  Semoga kamu menemukan banyak cerita kecil yang menyenangkan di sini.
+
+<sub>Made with care for everyone who wants to enjoy a little life in Yaleville.</sub>
+
+Download Game
+·
+Lihat Source Code
+·
+Laporkan Masalah
+</div>
