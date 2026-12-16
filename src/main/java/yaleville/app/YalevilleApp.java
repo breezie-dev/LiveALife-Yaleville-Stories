@@ -72,7 +72,7 @@ public final class YalevilleApp extends Application {
             ex.printStackTrace();
         });
         SaveManager.migrateLegacy();
-        controller = new GameController(VERSION, this::quit, () -> stage.setFullScreen(!stage.isFullScreen()));
+        controller = new GameController(VERSION, this::quit, () -> stage.setMaximized(!stage.isMaximized()));
 
         Pane root = new Pane(canvas);
         root.setStyle("-fx-background-color: #140c10;");
@@ -94,9 +94,11 @@ public final class YalevilleApp extends Application {
 
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == javafx.scene.input.KeyCode.ENTER && e.isAltDown()) {
-                stage.setFullScreen(!stage.isFullScreen());
+                stage.setMaximized(!stage.isMaximized());
+                e.consume();
                 return;
             }
+        
             controller.keyPressed(e.getCode());
             e.consume();
         });
@@ -111,8 +113,6 @@ public final class YalevilleApp extends Application {
         primary.setScene(scene);
         primary.setMinWidth(660);
         primary.setMinHeight(400);
-        primary.setFullScreenExitHint("Tekan F11 untuk keluar dari layar penuh");
-        primary.setFullScreenExitKeyCombination(KeyCombination.keyCombination("F11"));
         primary.setOnCloseRequest(e -> {
             controller.saveNow();
             shutdown();
