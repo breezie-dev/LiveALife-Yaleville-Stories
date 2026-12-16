@@ -125,7 +125,7 @@ public class Game {
     }
 
     public List<String> useItem(Item item) {
-        List<String> msgs = new ArrayList<>();
+    List<String> msgs = new ArrayList<>();
         if (!item.isUsable()) {
             msgs.add(item.getName() + " adalah benda kenangan dan tidak bisa dipakai.");
             return msgs;
@@ -136,12 +136,20 @@ public class Game {
         }
         switch (item.getEffect()) {
             case ENERGY -> {
-                msgs.add(item.consume(player, collection.has("r_gizi") ? 1.25 : 1.0));
-                msgs.addAll(fire(new GameEvent(GameEvent.Type.CONSUMED, item.getKind().name())));
+                msgs.add(item.consume(
+                        player,
+                        collection.has("r_gizi") ? 1.25 : 1.0
+                ));
+                msgs.addAll(fire(
+                        new GameEvent(GameEvent.Type.CONSUMED, item.getKind().name())
+                ));
             }
             case LUCK -> {
                 player.addLuck(3);
-                msgs.add("Lucky Charm aktif! 3 quest berikutnya memberi +50% koin.");
+                msgs.add(
+                        "Keberuntungan aktif! 3 quest berikutnya mendapat "
+                        + "+50% koin saat hadiah quest diklaim."
+                );
             }
             case WISDOM -> {
                 player.addKnowledge(1);
@@ -151,56 +159,98 @@ public class Game {
             }
             case PASS -> {
                 player.setPassDay(getDay());
-                msgs.add("Community Pass aktif: diskon 50% di Swalayan sepanjang hari ini!");
+                msgs.add(
+                        "Community Pass aktif: diskon 50% di Swalayan sepanjang hari ini!"
+                );
             }
             default -> msgs.add("Tidak terjadi apa-apa.");
         }
         msgs.addAll(fire(GameEvent.check()));
-        for (String a : refreshAchievements()) msgs.add("Achievement: " + a);
+    
+        for (String a : refreshAchievements()) {
+            msgs.add("Achievement: " + a);
+        }
         return msgs;
     }
 
     public List<String> turnIn(Quest q) {
-        List<String> msgs = new ArrayList<>();
+    List<String> msgs = new ArrayList<>();
         int currentDay = getDay();
         q.onTurnIn(player.getInventory());
         q.complete(currentDay);
         completedCount++;
         bump("done." + q.getId(), 1);
-
         if (lastActiveDay != currentDay) {
-            streak = (lastActiveDay == 0 || lastActiveDay == currentDay - 1) ? streak + 1 : 1;
+            streak = (lastActiveDay == 0 || lastActiveDay == currentDay - 1)
+                    ? streak + 1
+                    : 1;
             lastActiveDay = currentDay;
         }
         int bonus = Math.min(streak, 10) * 2;
         int xp = q.xpReward() + bonus;
-        int coins = q.getBonus().coins() > 0 ? q.getBonus().coins() : xp / 2;
-        if (collection.has("r_ekonomi")) coins += coins / 10;
+        int coins = q.getBonus().coins() > 0
+                ? q.getBonus().coins()
+                : xp / 2;
+        if (collection.has("r_ekonomi")) {
+            coins += coins / 10;
+        }
+        // Gunakan satu muatan keberuntungan untuk quest ini.
         boolean lucky = player.useLuck();
-        if (lucky) coins += coins / 2;
+        // Lucky Charm memberikan bonus 50% koin.
+        if (lucky) {
+            coins += coins / 2;
+        }
         player.addCoins(coins);
+    
         lastXp = xp;
         lastCoins = coins;
-
+    
         msgs.add("Quest selesai: " + q.getTitle());
-        msgs.add("+" + xp + " XP (bonus streak " + bonus + "), +" + coins + " koin" + (lucky ? " (Lucky Charm!)" : ""));
+    
+        msgs.add(
+                "+" + xp
+                + " XP (bonus streak " + bonus + "), +"
+                + coins + " koin"
+                + (lucky ? " (Lucky Charm! bonus +50% koin)" : "")
+        );
         RewardResult extra = grantExtras(q.getBonus());
         msgs.addAll(extra.messages());
+    
         List<String> levelUps = player.addXp(xp);
         msgs.addAll(levelUps);
-        if (!q.isFromBoard()) addFriendship(q.getGiverId(), 15);
-        msgs.addAll(fire(new GameEvent(GameEvent.Type.QUEST_DONE, q.getId())));
-        if (!q.isFromBoard()) msgs.addAll(fire(new GameEvent(GameEvent.Type.HELP, q.getGiverId())));
+        if (!q.isFromBoard()) {
+            addFriendship(q.getGiverId(), 15);
+        }
+        msgs.addAll(fire(
+                new GameEvent(GameEvent.Type.QUEST_DONE, q.getId())
+        ));
+        if (!q.isFromBoard()) {
+            msgs.addAll(fire(
+                    new GameEvent(GameEvent.Type.HELP, q.getGiverId())
+            ));
+        }
         msgs.addAll(fire(GameEvent.check()));
-
         // Penyelesaian quest juga menghabiskan satu jam.
-        msgs.addAll(advanceMinutes(GameConstants.QUEST_TIME_BONUS_MINUTES));
-        if (coins > 0) today.add("quest_reward");
-
+        msgs.addAll(
+                advanceMinutes(GameConstants.QUEST_TIME_BONUS_MINUTES)
+        );
+        if (coins > 0) {
+            today.add("quest_reward");
+        }
         List<String> ach = refreshAchievements();
-        for (String a : ach) msgs.add("Achievement: " + a);
+        for (String a : ach) {
+            msgs.add("Achievement: " + a);
+        }
         List<String> unlockNames = new ArrayList<>(extra.unlocks());
-        lastResult = new RewardResult(xp, coins, extra.items(), unlockNames, levelUps, ach, msgs);
+        lastResult = new RewardResult(
+                xp,
+                coins,
+                extra.items(),
+                unlockNames,
+                levelUps,
+                ach,
+                msgs
+        );
         return msgs;
     }
 
