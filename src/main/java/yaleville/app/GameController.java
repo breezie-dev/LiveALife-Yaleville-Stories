@@ -80,7 +80,7 @@ public final class GameController implements UiActions, TitleScreen.Actions {
     private final TitleScreen title;
     private final ConfirmDialog confirm = new ConfirmDialog();
     private final Runnable onExit;
-    private final Runnable onFullscreen;
+    private final Runnable onWindowToggle;
 
     // state
     private Game game = new Game();
@@ -115,9 +115,9 @@ public final class GameController implements UiActions, TitleScreen.Actions {
     private int scale = 4;
     private double uiScale = 2, uiW = 640, uiH = 360, canvasW = 1280, canvasH = 720;
 
-    public GameController(String version, Runnable onExit, Runnable onFullscreen) {
+    public GameController(String version, Runnable onExit, Runnable onWindowToggle) {
         this.onExit = onExit;
-        this.onFullscreen = onFullscreen;
+        this.onWindowToggle = onWindowToggle;
         this.title = new TitleScreen(this, version);
         this.hud = new Hud(new Hud.Buttons() {
             public void bag() { togglePanel(JournalPanel.BAG); }
@@ -1536,8 +1536,8 @@ public final class GameController implements UiActions, TitleScreen.Actions {
 
     // input
     public void keyPressed(KeyCode c) {
-        if (c == KeyCode.F11) { 
-            onFullscreen.run(); return; 
+        if (c == KeyCode.F11) {
+            onWindowToggle.run(); return;
         }
         if (c == KeyCode.N) { 
             toggleSound(); return; 
