@@ -67,7 +67,7 @@ public final class TitleScreen {
         String info = s != null ? "Hari " + s.day() + " • Level " + s.level() + " • " + s.coins() + " koin" : "Belum ada data simpanan";
         Gfx.textCenter(g, info, uiW / 2, by + 56, Pal.UI_MUTED);
         ui.button(g, bx, by + 70, bw, 22, "Keluar", true, act::exit);
-        String help = "WASD/Panah: jalan  •  Shift: lari  •  E/Spasi: interaksi  •  Klik: jalan & pilih  •  F11: layar penuh";
+        String help = "WASD/Panah: jalan  •  Shift: lari  •  E/Spasi: interaksi  •  Klik: jalan & pilih  •  F11: perbesar/pulihkan jendela";
         Gfx.panel(g, uiW / 2 - Gfx.width(help) / 2.0 - 8, uiH - 34, Gfx.width(help) + 16, 15, Gfx.Style.DARK);
         Gfx.textCenter(g, help, uiW / 2, uiH - 31, Pal.CREAM2);
         Gfx.text(g, "v" + version, 6, uiH - 13, 0xCCFFF6E4);
