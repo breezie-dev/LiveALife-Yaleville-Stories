@@ -86,65 +86,253 @@ public final class JournalPanel {
         Game game = act.game();
         Player p = game.getPlayer();
         Inventory inv = p.getInventory();
-        heading(g, "Tas  (" + inv.usedSlots() + "/" + inv.capacity() + " slot, maks " + Inventory.MAX_STACK + " per slot)", x, y);
-        int cols = 4, s = 40;
-        int total = Math.max(inv.capacity(), 6) + (inv.capacity() < 9 ? 1 : 0);
+    
+        heading(
+                g,
+                "Tas (" + inv.usedSlots() + "/" + inv.capacity()
+                + " slot, maks " + Inventory.MAX_STACK + " per slot)",
+                x,
+                y
+        );
+    
+        int cols = 4;
+        int s = 40;
+    
+        int total = Math.max(inv.capacity(), 6)
+                + (inv.capacity() < 9 ? 1 : 0);
+    
         List<Inventory.ItemStack> st = inv.getStacks();
-        if (bagSel >= st.size()) bagSel = Math.max(0, st.size() - 1);
+    
+        if (bagSel >= st.size()) {
+            bagSel = Math.max(0, st.size() - 1);
+        }
+    
+        // Tampilan slot barang di tas.
         for (int i = 0; i < total; i++) {
-            double sx = x + (i % cols) * (s + 4), sy = y + 18 + (i / cols) * (s + 4);
+            double sx = x + (i % cols) * (s + 4);
+            double sy = y + 18 + (i / cols) * (s + 4);
+    
             boolean locked = i >= inv.capacity();
-            Gfx.panel(g, sx, sy, s, s, i == bagSel && i < st.size() ? Gfx.Style.SLOT_SEL : Gfx.Style.SLOT);
+    
+            Gfx.panel(
+                    g,
+                    sx,
+                    sy,
+                    s,
+                    s,
+                    i == bagSel && i < st.size()
+                            ? Gfx.Style.SLOT_SEL
+                            : Gfx.Style.SLOT
+            );
+    
             if (locked) {
                 Gfx.icon(g, "lock", sx + 14, sy + 14);
-                ui.region(sx, sy, s, s, null, "Slot terkunci: dapatkan tas (Butik Swalayan) untuk slot tambahan");
+    
+                ui.region(
+                        sx,
+                        sy,
+                        s,
+                        s,
+                        null,
+                        "Slot terkunci: dapatkan tas (Butik Swalayan) untuk slot tambahan"
+                );
+    
                 continue;
             }
+    
             if (i < st.size()) {
                 Inventory.ItemStack it = st.get(i);
+    
                 boolean hov = ui.hovering(sx, sy, s, s);
-                Gfx.icon(g, it.getItem().getId(), sx + 4, sy + 4 - (hov ? 1 : 0), 2);
-                Gfx.textOutline(g, "x" + it.getCount(), sx + s - 14, sy + s - 11, Pal.WHITE, Pal.INK);
+    
+                Gfx.icon(
+                        g,
+                        it.getItem().getId(),
+                        sx + 4,
+                        sy + 4 - (hov ? 1 : 0),
+                        2
+                );
+    
+                Gfx.textOutline(
+                        g,
+                        "x" + it.getCount(),
+                        sx + s - 14,
+                        sy + s - 11,
+                        Pal.WHITE,
+                        Pal.INK
+                );
+    
                 final int idx = i;
-                ui.region(sx, sy, s, s, () -> bagSel = idx, it.getItem().getName());
+    
+                ui.region(
+                        sx,
+                        sy,
+                        s,
+                        s,
+                        () -> bagSel = idx,
+                        it.getItem().getName()
+                );
             }
         }
-        // detail
-        double dx = x + cols * (s + 4) + 14, dw = w - (dx - x);
+    
+        // Detail barang yang sedang dipilih.
+        double dx = x + cols * (s + 4) + 14;
+        double dw = w - (dx - x);
+    
         Gfx.fill(g, dx - 8, y, 1, h, Pal.UI_PAPER2);
+    
         if (st.isEmpty()) {
-            Gfx.paragraph(g, "Tasmu masih kosong. Beli makanan dan ramuan di Swalayan, atau dapatkan hadiah dari quest.", dx, y + 4, (int) dw - 8, Pal.UI_MUTED);
+            Gfx.paragraph(
+                    g,
+                    "Tasmu masih kosong. Beli makanan dan ramuan di Swalayan, "
+                    + "atau dapatkan hadiah dari quest.",
+                    dx,
+                    y + 4,
+                    (int) dw - 8,
+                    Pal.UI_MUTED
+            );
         } else {
             Item it = st.get(bagSel).getItem();
+    
             Gfx.icon(g, it.getId(), dx, y, 2);
-            Gfx.textScaled(g, it.getName(), dx + 38, y + 2, 1, Pal.UI_TEXT);
+            Gfx.textScaled(
+                    g,
+                    it.getName(),
+                    dx + 38,
+                    y + 2,
+                    1,
+                    Pal.UI_TEXT
+            );
+    
             String kind = switch (it.getKind()) {
                 case FOOD -> "Makanan";
                 case DRINK -> "Minuman";
                 case SPECIAL -> "Item Spesial";
                 case KEEPSAKE -> "Kenang-kenangan";
             };
-            Gfx.chip(g, kind, dx + 38, y + 14, it.getKind() == Item.Kind.SPECIAL ? 0xFF8F72C9 : it.getKind() == Item.Kind.KEEPSAKE ? 0xFFC0463F : Pal.UI_GREEN, Pal.WHITE);
-            int ph = Gfx.paragraph(g, it.getDescription(), dx, y + 38, (int) dw - 8, Pal.UI_TEXT);
+    
+            Gfx.chip(
+                    g,
+                    kind,
+                    dx + 38,
+                    y + 14,
+                    it.getKind() == Item.Kind.SPECIAL
+                            ? 0xFF8F72C9
+                            : it.getKind() == Item.Kind.KEEPSAKE
+                                    ? 0xFFC0463F
+                                    : Pal.UI_GREEN,
+                    Pal.WHITE
+            );
+    
+            int ph = Gfx.paragraph(
+                    g,
+                    it.getDescription(),
+                    dx,
+                    y + 38,
+                    (int) dw - 8,
+                    Pal.UI_TEXT
+            );
+    
             if (it.getEnergy() > 0) {
                 Gfx.icon(g, "energy", dx, y + 44 + ph);
-                Gfx.text(g, "+" + it.getEnergy() + " energi" + (game.getCollection().has("r_gizi") ? " (+25% riset Gizi)" : ""), dx + 15, y + 46 + ph, 0xFF4F8F3A);
+    
+                Gfx.text(
+                        g,
+                        "+" + it.getEnergy() + " energi"
+                        + (game.getCollection().has("r_gizi")
+                                ? " (+25% riset Gizi)"
+                                : ""),
+                        dx + 15,
+                        y + 46 + ph,
+                        0xFF4F8F3A
+                );
             }
-            ui.button(g, dx, y + 64 + ph, 90, 18, it.isUsable() ? "Gunakan" : "Simpan", it.isUsable(), () -> act.useItem(it));
+    
+            // Lucky Charm memakai label Aktifkan.
+            String useLabel = it.getEffect() == Item.Effect.LUCK
+                    ? "Aktifkan"
+                    : (it.isUsable() ? "Gunakan" : "Simpan");
+    
+            ui.button(
+                    g,
+                    dx,
+                    y + 64 + ph,
+                    90,
+                    18,
+                    useLabel,
+                    it.isUsable(),
+                    () -> act.useItem(it)
+            );
         }
-        // ringkasan
+    
+        // Ringkasan koin, pengetahuan, dan muatan keberuntungan.
         double by = y + h - 30;
-        Gfx.panel(g, dx - 2, by, dw, 28, Gfx.Style.SLOT);
+    
+        Gfx.panel(
+                g,
+                dx - 2,
+                by,
+                dw,
+                28,
+                Gfx.Style.SLOT
+        );
+    
         Gfx.icon(g, "coin", dx + 4, by + 8);
         Gfx.text(g, p.getCoins() + "", dx + 18, by + 10, Pal.UI_TEXT);
+    
         Gfx.icon(g, "knowledge", dx + 50, by + 8);
-        Gfx.text(g, p.getKnowledge() + " KP", dx + 64, by + 10, Pal.UI_TEXT);
-        ui.region(dx + 48, by + 4, 50, 18, null, "Poin Pengetahuan: tukar di Sudut Riset perpustakaan");
+        Gfx.text(
+                g,
+                p.getKnowledge() + " KP",
+                dx + 64,
+                by + 10,
+                Pal.UI_TEXT
+        );
+    
+        ui.region(
+                dx + 48,
+                by + 4,
+                50,
+                18,
+                null,
+                "Poin Pengetahuan: tukar di Sudut Riset perpustakaan"
+        );
+    
         Gfx.icon(g, "star", dx + 104, by + 8);
-        Gfx.text(g, "Lucky x" + p.getLuckyCharges(), dx + 118, by + 10, Pal.UI_TEXT);
-        if (p.hasPass(game.getDay())) Gfx.chip(g, "Pass aktif -50%", dx + 172, by + 8, 0xFF8F72C9, Pal.WHITE);
+    
+        Gfx.text(
+                g,
+                "Lucky x" + p.getLuckyCharges(),
+                dx + 118,
+                by + 10,
+                Pal.UI_TEXT
+        );
+    
+        ui.region(
+                dx + 112,
+                by + 4,
+                58,
+                20,
+                null,
+                p.getLuckyCharges() > 0
+                        ? "Keberuntungan aktif: "
+                        + p.getLuckyCharges()
+                        + " quest berikutnya mendapat +50% koin saat hadiah diklaim."
+                        : "Belum ada muatan keberuntungan. "
+                        + "Aktifkan Lucky Charm dari Tas untuk mendapat 3 muatan."
+        );
+    
+        if (p.hasPass(game.getDay())) {
+            Gfx.chip(
+                    g,
+                    "Pass aktif -50%",
+                    dx + 172,
+                    by + 8,
+                    0xFF8F72C9,
+                    Pal.WHITE
+            );
+        }
     }
-
     // QUEST
     private void quests(GraphicsContext g, UiManager ui, double x, double y, double w, double h) {
         Game game = act.game();
