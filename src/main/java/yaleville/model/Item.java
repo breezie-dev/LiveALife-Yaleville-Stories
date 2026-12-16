@@ -19,8 +19,8 @@ public final class Item implements Consumable {
             "Batang granola madu. Camilan cepat penambah tenaga.");
     public static final Item ENERGY_POTION = new Item("energy_potion", "Energy Potion", 25, 60, Kind.DRINK, Effect.ENERGY,
             "Ramuan jahe-madu khas Yaleville. Memulihkan banyak energi.");
-    public static final Item LUCKY_CHARM = new Item("lucky_charm", "Lucky Charm", 45, 0, Kind.SPECIAL, Effect.LUCK,
-            "Jimat semanggi. Tiga quest berikutnya memberi +50% koin.");
+    public static final Item LUCKY_CHARM = new Item("lucky_charm", "Lucky Charm", 45, 0, Kind.SPECIAL, Effect.LUCK, 
+            "Jimat semanggi. Aktifkan dari Tas: 3 quest berikutnya " + "mendapat +50% koin saat hadiah quest diklaim.");
     public static final Item WISDOM_BOOK = new Item("wisdom_book", "Wisdom Book", 35, 0, Kind.SPECIAL, Effect.WISDOM,
             "Buku tua penuh catatan bijak. +1 Poin Pengetahuan dan +30 XP.");
     public static final Item COMMUNITY_PASS = new Item("community_pass", "Community Pass", 0, 0, Kind.SPECIAL, Effect.PASS,
